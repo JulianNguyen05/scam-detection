@@ -1,4 +1,4 @@
-"""Kiểu dữ liệu chung. Bộ nhãn là đề xuất, chờ giảng viên hướng dẫn duyệt."""
+"""Kiểu dữ liệu chung. Bộ nhãn theo docs/Huong_dan_gan_nhan.docx."""
 
 from enum import IntEnum, StrEnum
 

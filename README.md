@@ -22,6 +22,7 @@ web/backend/     API
 web/frontend/    giao diện
 notebooks/       notebook Colab, chỉ gọi mã trong src/
 configs/         cấu hình thực nghiệm
+annotation/      hội thoại tự soạn và trang gán nhãn
 data/            dữ liệu (không đưa vào git)
 experiments/     kết quả từng lần chạy (không đưa vào git)
 tests/           kiểm thử
@@ -114,6 +115,22 @@ uv run python -m scam.models.evaluate
 | `public-v0-unseen`: kịch bản chưa gặp | 0,965 | 0,958 | 3/20 |
 
 Dữ liệu công khai chủ yếu do AI sinh, bản tiếng Việt là dịch máy. Điểm tuyệt đối ở dòng đầu cho thấy bài toán đó quá dễ, không phải mô hình tốt.
+
+## Gán nhãn
+
+Bộ nhãn theo [hướng dẫn gán nhãn](docs/Huong_dan_gan_nhan.docx). Tạo trang gán nhãn cho 50 hội thoại gán thử:
+
+```powershell
+uv run python -m scam.data.annotation annotation/pilot-v1.txt
+```
+
+Gửi `data/interim/gan-nhan/pilot-v1.html` cho từng người gán. Trang chạy không cần mạng, tự lưu và xuất ra tệp JSON. Người gán không mở `annotation/pilot-v1.txt` vì tệp này chứa nhãn nháp.
+
+Khi có đủ hai tệp kết quả, tính độ đồng thuận và liệt kê các chỗ lệch:
+
+```powershell
+uv run python -m scam.data.agreement nguoi-1.json nguoi-2.json
+```
 
 ## Quy ước
 
