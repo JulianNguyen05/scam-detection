@@ -110,8 +110,8 @@ uv run python -m scam.models.evaluate
 
 | Baseline TF-IDF | F1 vi | F1 en | Bắt được trên YouTube |
 |---|---|---|---|
-| `public-v0`: kịch bản đã gặp | 1,000 | 1,000 | 1/20 |
-| `public-v0-unseen`: kịch bản chưa gặp | 0,903 | 0,873 | 2/20 |
+| `public-v0`: kịch bản đã gặp | 1,000 | 1,000 | 7/20 |
+| `public-v0-unseen`: kịch bản chưa gặp | 0,965 | 0,958 | 3/20 |
 
 Dữ liệu công khai chủ yếu do AI sinh, bản tiếng Việt là dịch máy. Điểm tuyệt đối ở dòng đầu cho thấy bài toán đó quá dễ, không phải mô hình tốt.
 

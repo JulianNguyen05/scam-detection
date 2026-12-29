@@ -24,3 +24,4 @@ revision = "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089"
 name = "LiquidAI/LFM2.5-Encoder-350M"
 revision = "b886781f7c6f10ca9b7096e21b83e30a073c2f39"
 trust_remote_code = true
+load_as = "masked_lm"      # checkpoint lưu trọng số dưới tiền tố "lfm2.", AutoModel không nạp được
