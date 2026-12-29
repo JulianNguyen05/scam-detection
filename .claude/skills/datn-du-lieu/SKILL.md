@@ -10,16 +10,22 @@ description: >-
 
 Chất lượng tập dữ liệu quyết định giá trị đồ án hơn kiến trúc mô hình. Rủi ro lớn nhất là mô hình học "dấu vết nguồn" (văn phong LLM, câu dịch) thay vì học dấu hiệu lừa đảo.
 
-## Nguồn công khai trên Hugging Face (đã xem ngày 2026-12-29)
+## Nguồn công khai trên Hugging Face (đã khảo sát ngày 2026-12-29)
 
 | Dataset | Ngôn ngữ | Số dòng | Lưu ý |
 |---|---|---|---|
-| `BothBosu/scam-dialogue` | en | 1280 + 320 | Tổng hợp. Cột `label`; vai `caller:` / `receiver:` |
-| `BothBosu/multi-agent-scam-conversation` | en | 1280 + 320 | Tổng hợp. Cột **`labels`**; vai `Suspect:` / `Innocent:` |
-| `BothBosu/youtube-scam-conversations` | en | 20 | Có cột link/kênh YouTube; quá nhỏ để train, hợp để kiểm tra ngoài miền |
-| `adamtc/scam_dialogues` | vi | 3840 | Vai `A:` / `B:`. Nội dung kiểu Mỹ, có vẻ dịch máy từ tiếng Anh |
+| `BothBosu/scam-dialogue` | en | 1600 | Tổng hợp |
+| `BothBosu/single-agent-scam-conversations` | en | 1600 | Tổng hợp; trùng nhiều với các bộ khác |
+| `BothBosu/multi-agent-scam-conversation` | en | 1600 | Tổng hợp |
+| `adamtc/scam_dialogues` | vi | 3840 | **Bản dịch máy phần train của ba bộ trên**, thứ tự đã xáo trộn |
+| `BothBosu/youtube-scam-conversations` | en | 20 | Toàn lừa đảo; chỉ dùng kiểm tra ngoài miền |
 
-`hoang2501/Vietnamese_Scam_Conversation` hiện chỉ có README, không có dữ liệu. Kiểm tra lại giấy phép và nội dung trước khi dùng.
+Không dùng cách chia train/test có sẵn vì bị rò rỉ. `python -m scam.data.public` tải đúng phiên bản, khử trùng, ghép bản dịch với bản gốc, gom nhóm và tạo hai tập:
+
+- `public-v0.jsonl`: test cùng kịch bản với train. TF-IDF đã đạt F1 1,0 nên tập này **không phân biệt được mô hình**.
+- `public-v0-unseen.jsonl`: test gồm kịch bản bị giấu (support, reward, insurance, delivery). Dùng tập này để so sánh.
+
+Trong các nguồn này mỗi kịch bản chỉ thuộc một lớp (refund luôn lừa đảo, insurance luôn bình thường), nên mô hình dễ học chủ đề thay vì thủ đoạn. Dữ liệu tự xây phải có **cùng chủ đề ở cả hai lớp**.
 
 Các nguồn này chủ yếu là kịch bản Mỹ (SSN, refund, tech support). Kịch bản Việt Nam như giả danh công an, "con đang cấp cứu", định danh VNeID, khoá SIM, việc nhẹ lương cao, shipper giả phải tự xây từ cảnh báo của cơ quan chức năng và báo chí. Lưu URL nguồn cho từng kịch bản.
 
@@ -38,6 +44,8 @@ Các nguồn này chủ yếu là kịch bản Mỹ (SSN, refund, tech support).
 ## Nhãn đề xuất, cần giảng viên duyệt
 
 Thủ đoạn là **đa nhãn** ở mức lượt nói: `gia_danh` (mạo danh), `de_doa` (đe doạ), `khan_cap` (thúc ép), `du_loi` (hứa lợi ích), `yeu_cau_thong_tin` (OTP, mật khẩu, giấy tờ), `yeu_cau_tien`, `cai_ung_dung` (cài app, bấm link), `co_lap` (giữ bí mật, không gọi người thân).
+
+Lượt chưa gán nhãn để `tactics` và `risk` là `null`, không mặc định là an toàn. Vai không rõ ghi `unknown`.
 
 Mức nguy cơ là nhãn thứ bậc, tính trên **toàn bộ hội thoại đến lượt hiện tại**, không dùng thông tin tương lai: 0 an toàn, 1 đáng ngờ, 2 nguy cơ cao, 3 nguy hiểm (đang bị yêu cầu tiền, OTP hoặc cài app trong bối cảnh lừa đảo).
 
