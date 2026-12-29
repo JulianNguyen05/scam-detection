@@ -90,7 +90,7 @@ GitHub Actions chạy lại các bước này và build Docker ở mỗi pull re
 
 1. Mở `notebooks/00_colab_setup.ipynb` trên Colab, chọn runtime có GPU.
 2. Nếu kho riêng tư: tạo fine-grained token chỉ có quyền đọc *Contents* của kho này, lưu vào mục Secrets của Colab với tên `GITHUB_TOKEN`. Không dán token vào notebook.
-3. Sửa `REPO` ở ô đầu rồi chạy lần lượt.
+3. Chạy lần lượt từng ô. Nếu dùng bản fork, sửa `REPO` ở ô đầu.
 
 ## Quy ước
 
