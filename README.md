@@ -2,13 +2,13 @@
 
 Đồ án tốt nghiệp, Khoa Công nghệ Thông tin, Trường Đại học Nha Trang. Hệ thống dùng học sâu để nhận diện thủ đoạn, mức nguy cơ và cảnh báo sớm theo diễn biến hội thoại tiếng Việt và tiếng Anh.
 
-> **Trạng thái:** mới có khung dự án. Chưa có mô hình, nên API phân tích trả về mã 503.
+> **Trạng thái:** đã có dữ liệu công khai, baseline và mã fine-tune encoder. Chưa có mô hình cho web, nên API phân tích trả về mã 503.
 
 ## Công nghệ
 
 | Phần | Lựa chọn |
 |---|---|
-| Mô hình | Python, PyTorch, Transformers (mmBERT, XLM-RoBERTa), GRU |
+| Mô hình | Python, PyTorch, Transformers (mmBERT, LFM2.5-Encoder, XLM-RoBERTa), GRU |
 | Tiếng nói | PhoWhisper, Whisper qua faster-whisper |
 | API | FastAPI, Pydantic |
 | Giao diện | React, TypeScript, Vite |
@@ -41,7 +41,7 @@ Mở http://localhost:8088. Đổi cổng bằng `WEB_PORT` trong `.env` (xem `.
 Cần Python 3.11+, Node 22+ và [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```powershell
-uv sync --extra web
+uv sync --extra web --extra data
 ```
 
 ```powershell
@@ -91,6 +91,29 @@ GitHub Actions chạy lại các bước này và build Docker ở mỗi pull re
 1. Mở `notebooks/00_colab_setup.ipynb` trên Colab, chọn runtime có GPU.
 2. Nếu kho riêng tư: tạo fine-grained token chỉ có quyền đọc *Contents* của kho này, lưu vào mục Secrets của Colab với tên `GITHUB_TOKEN`. Không dán token vào notebook.
 3. Chạy lần lượt từng ô. Nếu dùng bản fork, sửa `REPO` ở ô đầu.
+
+4. Huấn luyện và so sánh các encoder: `notebooks/01_encoder_giai_doan_1.ipynb`.
+
+## Dữ liệu và baseline
+
+```powershell
+uv run python -m scam.data.public
+```
+
+```powershell
+uv run python -m scam.models.baseline --data data/processed/public-v0-unseen.jsonl
+```
+
+```powershell
+uv run python -m scam.models.evaluate
+```
+
+| Baseline TF-IDF | F1 vi | F1 en | Bắt được trên YouTube |
+|---|---|---|---|
+| `public-v0`: kịch bản đã gặp | 1,000 | 1,000 | 1/20 |
+| `public-v0-unseen`: kịch bản chưa gặp | 0,903 | 0,873 | 2/20 |
+
+Dữ liệu công khai chủ yếu do AI sinh, bản tiếng Việt là dịch máy. Điểm tuyệt đối ở dòng đầu cho thấy bài toán đó quá dễ, không phải mô hình tốt.
 
 ## Quy ước
 

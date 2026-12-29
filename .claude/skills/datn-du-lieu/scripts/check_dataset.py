@@ -7,7 +7,7 @@ import unicodedata
 from collections import Counter, defaultdict
 
 SPLITS = {"train", "val", "test"}
-SPEAKERS = {"caller", "receiver"}
+SPEAKERS = {"caller", "receiver", "unknown"}
 TACTICS = {
     "gia_danh",
     "de_doa",
@@ -49,12 +49,14 @@ def row_errors(r):
         elif text != unicodedata.normalize("NFC", text):
             errs.append(f"lượt {i}: chưa chuẩn hoá NFC")
         if t.get("speaker") not in SPEAKERS:
-            errs.append(f"lượt {i}: speaker phải là caller/receiver")
-        if t.get("risk") not in (0, 1, 2, 3):
-            errs.append(f"lượt {i}: risk phải là 0..3")
-        tactics = t.get("tactics")
+            errs.append(f"lượt {i}: speaker phải là caller/receiver/unknown")
+        if t.get("risk", -1) not in (None, 0, 1, 2, 3):
+            errs.append(f"lượt {i}: risk phải là 0..3, hoặc null nếu chưa gán nhãn")
+        tactics = t.get("tactics", "")
+        if tactics is None:
+            continue  # chưa gán nhãn
         if not isinstance(tactics, list):
-            errs.append(f"lượt {i}: tactics phải là danh sách")
+            errs.append(f"lượt {i}: tactics phải là danh sách, hoặc null nếu chưa gán nhãn")
         elif set(map(str, tactics)) - TACTICS:
             errs.append(f"lượt {i}: thủ đoạn lạ {sorted(set(map(str, tactics)) - TACTICS)}")
     return errs

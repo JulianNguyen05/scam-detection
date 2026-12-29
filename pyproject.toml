@@ -8,12 +8,8 @@ dependencies = ["pydantic>=2.10,<3"]
 
 [project.optional-dependencies]
 web = ["fastapi>=0.115,<1", "uvicorn[standard]>=0.34,<1", "pydantic-settings>=2.7,<3"]
-ml = [
-    "torch>=2.5",
-    "transformers>=5,<6",
-    "datasets>=3",
-    "scikit-learn>=1.6,<2",
-]
+data = ["huggingface-hub>=1", "numpy>=2", "scikit-learn>=1.6,<2"]
+ml = ["scam-detection[data]", "torch>=2.6", "transformers>=5.12,<6"]
 asr = ["faster-whisper>=1.1,<2"]
 
 [dependency-groups]
@@ -36,3 +32,7 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# ruff không thấy biến dùng trong lệnh "!" của notebook
+"*.ipynb" = ["B007", "E402", "E501"]

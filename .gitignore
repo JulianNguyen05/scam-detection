@@ -1,7 +1,7 @@
 # Dữ liệu, trọng số, kết quả chạy
 data/*/*
 experiments/*
-models/
+/models/
 !.gitkeep
 *.safetensors
 *.bin

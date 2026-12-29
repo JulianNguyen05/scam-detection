@@ -30,6 +30,9 @@ Mặt nạ padding phải áp dụng cho cả loss lẫn metric. Viết test nh�
 - Dùng `AutoModel`/`AutoTokenizer` để hai encoder đi chung một đường mã. Không giả định có `token_type_ids`.
 - Không có flash-attention thì dùng SDPA. T4 không hỗ trợ bf16 bằng phần cứng; nếu fp16 ra NaN thì chạy fp32 với batch nhỏ hơn.
 
+- Ứng viên mới hơn: `LiquidAI/LFM2.5-Encoder-350M` (07/2026, 16 lớp / 1024, có tiếng Việt). Cần `trust_remote_code`, nên luôn khoá `revision`. mmBERT vẫn là mô hình chính và XLM-R là mốc so sánh theo đề cương; chỉ đổi mô hình chính khi có kết quả nhiều seed và giảng viên đồng ý.
+- Ba mô hình được cấu hình trong `configs/encoder.toml`, huấn luyện bằng `python -m scam.models.encoder`.
+
 ## So sánh công bằng
 
 - Cùng dữ liệu, cách chia, `max_length`, cách pooling, đầu ra, ngân sách dò siêu tham số và tiêu chí dừng sớm. Mỗi encoder được dò learning rate riêng trong cùng lưới (gợi ý 1e-5 đến 5e-5).
