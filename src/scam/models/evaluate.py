@@ -14,12 +14,20 @@ from pathlib import Path
 import numpy as np
 from sklearn.metrics import average_precision_score, precision_recall_curve
 
+from scam.data.dataset import load_rows
+
 
 def best_threshold(labels: np.ndarray, scores: np.ndarray) -> float:
-    """Ngưỡng cho F1 cao nhất. Chỉ gọi trên tập val."""
+    """Ngưỡng cho F1 cao nhất. Chỉ gọi trên tập val.
+
+    Lấy điểm giữa của khoảng cho cùng F1 thay vì mép trên. Khi mô hình tách hoàn toàn hai
+    lớp trên val, mép trên nằm sát 1,0 và làm bỏ sót gần hết mẫu lạ.
+    """
     precision, recall, thresholds = precision_recall_curve(labels, scores)
     f1 = 2 * precision * recall / np.maximum(precision + recall, 1e-12)
-    return float(thresholds[int(np.argmax(f1[:-1]))])
+    upper = float(thresholds[int(np.argmax(f1[:-1]))])
+    below = scores[scores < upper]
+    return (upper + float(below.max())) / 2 if len(below) else upper
 
 
 def binary_metrics(labels: np.ndarray, scores: np.ndarray, threshold: float) -> dict:
@@ -62,6 +70,24 @@ def _versions() -> dict:
     return out
 
 
+def score_run(val: tuple[list[dict], np.ndarray], test: tuple[list[dict], np.ndarray]) -> dict:
+    threshold = best_threshold(np.array([r["is_scam"] for r in val[0]]), val[1])
+    return {
+        "threshold": threshold,
+        "val": evaluate(*val, threshold),
+        "test": evaluate(*test, threshold),
+    }
+
+
+def rescore(run_dir: Path) -> dict:
+    """Tính lại chỉ số từ dự đoán đã lưu, để đổi cách chấm mà không cần huấn luyện lại."""
+    rows = load_rows(run_dir / "predictions.jsonl")
+    for r in rows:  # các lần chạy đầu chưa lưu origin
+        r.setdefault("origin", "real" if r["source"] == "youtube-en" else "synthetic")
+    parts = ([r for r in rows if r["split"] == s] for s in ("val", "test"))
+    return score_run(*((p, np.array([r["score"] for r in p])) for p in parts))
+
+
 def save_run(
     run_dir: Path,
     config: dict,
@@ -69,18 +95,12 @@ def save_run(
     test: tuple[list[dict], np.ndarray],
     extra: dict | None = None,
 ) -> dict:
-    threshold = best_threshold(np.array([r["is_scam"] for r in val[0]]), val[1])
-    metrics = {
-        "threshold": threshold,
-        "val": evaluate(*val, threshold),
-        "test": evaluate(*test, threshold),
-        **(extra or {}),
-    }
+    metrics = {**score_run(val, test), **(extra or {})}
     run_dir.mkdir(parents=True, exist_ok=True)
     with (run_dir / "predictions.jsonl").open("w", encoding="utf-8", newline="\n") as f:
         for rows, scores in (val, test):
             for r, s in zip(rows, scores, strict=True):
-                keys = ("id", "split", "lang", "source", "scenario", "is_scam")
+                keys = ("id", "split", "lang", "source", "origin", "scenario", "is_scam")
                 f.write(json.dumps({k: r[k] for k in keys} | {"score": float(s)}) + "\n")
     _write_json(run_dir / "config.json", config | {"versions": _versions()})
     # Ghi cuối cùng: có metrics.json nghĩa là lần chạy đã hoàn tất.
@@ -103,7 +123,7 @@ def compare(root: Path) -> str:
             config["model"],
             json.dumps(config["train"], sort_keys=True),
         )
-        runs[key].append(json.loads(path.read_text(encoding="utf-8"))["test"])
+        runs[key].append(rescore(path.parent)["test"])
 
     def cell(tests: list[dict], part: str, metric: str) -> str:
         values = [t[part][metric] for t in tests if t.get(part, {}).get(metric) is not None]

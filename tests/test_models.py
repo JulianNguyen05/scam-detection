@@ -46,7 +46,11 @@ def test_metrics_by_hand():
     assert (m["tp"], m["fp"], m["fn"], m["tn"]) == (1, 1, 1, 1)
     assert m["f1"] == m["false_alarm_rate"] == 0.5
     assert "f1" not in binary_metrics(labels[:2], scores[:2], 0.5)  # chỉ có một lớp
-    assert best_threshold(np.array([0, 1, 1]), np.array([0.1, 0.6, 0.9])) == 0.6
+
+
+def test_threshold_is_not_extreme_when_validation_is_separable():
+    scores = np.array([0.0001, 0.0002, 0.9998, 0.9999])
+    assert best_threshold(np.array([0, 0, 1, 1]), scores) == pytest.approx(0.5)
 
 
 def test_baseline_writes_complete_run(data, tmp_path):
@@ -89,7 +93,8 @@ def test_encoder_learns_saves_and_reloads(kind, data, tmp_path):
     spec, out = {"name": str(tiny)}, tmp_path / "runs"
     metrics = train("tiny", spec, CFG, data, out, seed=0)
     assert metrics["test"]["all"]["f1"] == 1.0
-    assert metrics["history"][-1]["train_loss"] < metrics["history"][0]["train_loss"]
+    assert metrics["history"][-1]["val_pr_auc"] == 1.0
+    assert len(metrics["history"]) < CFG["epochs"]  # đạt tối đa trên val thì dừng sớm
 
     run_dir = next(out.iterdir())
     model = ScamClassifier(spec)
@@ -99,3 +104,32 @@ def test_encoder_learns_saves_and_reloads(kind, data, tmp_path):
     assert not list((tmp_path / "o2").rglob("*.pt"))
     with pytest.raises(SystemExit):
         train("tiny", spec, CFG | {"epochs": 1}, data, out, seed=0)
+
+
+def test_encoder_refuses_missing_pretrained_weights(tmp_path):
+    torch = pytest.importorskip("torch")
+    transformers = pytest.importorskip("transformers")
+    from safetensors.torch import load_file, save_file
+
+    from scam.models.encoder import load_encoder
+
+    config = transformers.ModernBertConfig(
+        vocab_size=8,
+        hidden_size=16,
+        intermediate_size=32,
+        num_hidden_layers=1,
+        num_attention_heads=2,
+        pad_token_id=1,
+    )
+    full = transformers.ModernBertForMaskedLM(config)
+    full.save_pretrained(tmp_path)
+    body = load_encoder({"name": str(tmp_path), "load_as": "masked_lm"})
+    expected = full.model.state_dict()
+    assert all(torch.equal(v, expected[k]) for k, v in body.state_dict().items())
+
+    # Đổi tiền tố để tái hiện lỗi LFM2.5: không khớp tên nên không trọng số nào được nạp.
+    path = tmp_path / "model.safetensors"
+    renamed = {f"khac.{k}": v for k, v in load_file(path).items()}
+    save_file(renamed, path, metadata={"format": "pt"})
+    with pytest.raises(RuntimeError, match="không được nạp"):
+        load_encoder({"name": str(tmp_path)})

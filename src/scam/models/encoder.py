@@ -18,21 +18,48 @@ import numpy as np
 import torch
 from torch import nn
 from torch.utils.data import DataLoader
-from transformers import AutoModel, AutoTokenizer, get_linear_schedule_with_warmup
+from transformers import (
+    AutoModel,
+    AutoModelForMaskedLM,
+    AutoTokenizer,
+    get_linear_schedule_with_warmup,
+)
+from transformers.utils import logging as hf_logging
 
 from scam.data.dataset import by_split, conversation_text, file_hash, load_rows
 from scam.models.evaluate import best_threshold, binary_metrics, save_run
 
 
+def load_encoder(spec: dict) -> nn.Module:
+    """Nạp encoder đã huấn luyện trước; dừng ngay nếu có trọng số không được nạp.
+
+    transformers chỉ cảnh báo khi thiếu trọng số rồi khởi tạo ngẫu nhiên phần đó.
+    """
+    masked_lm = spec.get("load_as") == "masked_lm"
+    hf_logging.set_verbosity_error()  # bảng LOAD REPORT được thay bằng kiểm tra bên dưới
+    model, info = (AutoModelForMaskedLM if masked_lm else AutoModel).from_pretrained(
+        spec["name"],
+        revision=spec.get("revision"),
+        trust_remote_code=spec.get("trust_remote_code", False),
+        dtype=torch.float32,
+        output_loading_info=True,
+    )
+    # Đầu ra masked-LM và pooler không được dùng nên không cần xét.
+    used = f"{model.base_model_prefix}." if masked_lm else ""
+    missing = sorted(
+        k for k in info["missing_keys"] if k.startswith(used) and not k.startswith("pooler.")
+    )
+    if missing or info["mismatched_keys"]:
+        raise RuntimeError(
+            f"{spec['name']}: {len(missing)} trọng số không được nạp, ví dụ {missing[:3]}"
+        )
+    return model.base_model if masked_lm else model
+
+
 class ScamClassifier(nn.Module):
     def __init__(self, spec: dict):
         super().__init__()
-        self.encoder = AutoModel.from_pretrained(
-            spec["name"],
-            revision=spec.get("revision"),
-            trust_remote_code=spec.get("trust_remote_code", False),
-            dtype=torch.float32,
-        )
+        self.encoder = load_encoder(spec)
         self.dropout = nn.Dropout(0.1)
         self.head = nn.Linear(self.encoder.config.hidden_size, 1)
 
@@ -180,9 +207,11 @@ def train(
                 scaler.unscale_(optimizer)
                 nn.utils.clip_grad_norm_(model.parameters(), 1.0)
                 scaler.step(optimizer)
+                scale = scaler.get_scale()
                 scaler.update()
                 optimizer.zero_grad(set_to_none=True)
-                scheduler.step()
+                if scaler.get_scale() >= scale:  # scale giảm nghĩa là bước vừa rồi bị bỏ qua
+                    scheduler.step()
             if i % 100 == 0:
                 print(f"  epoch {epoch} bước {i}/{count} loss {total / i:.4f}", flush=True)
         scores = predict(model, loaders["val"], device, amp)
@@ -196,6 +225,8 @@ def train(
                 k: v.half() if v.is_floating_point() else v for k, v in model.state_dict().items()
             }
             torch.save(state, weights)
+        if best >= 1.0:  # không thể tốt hơn nên các epoch sau không bao giờ được chọn
+            break
 
     model.load_state_dict(torch.load(weights, map_location=device, weights_only=True))
     scores = {s: predict(model, loaders[s], device, amp) for s in ("val", "test")}

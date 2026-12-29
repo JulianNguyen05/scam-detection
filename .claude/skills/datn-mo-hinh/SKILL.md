@@ -31,6 +31,7 @@ Mặt nạ padding phải áp dụng cho cả loss lẫn metric. Viết test nh�
 - Không có flash-attention thì dùng SDPA. T4 không hỗ trợ bf16 bằng phần cứng; nếu fp16 ra NaN thì chạy fp32 với batch nhỏ hơn.
 
 - Ứng viên mới hơn: `LiquidAI/LFM2.5-Encoder-350M` (07/2026, 16 lớp / 1024, có tiếng Việt). Cần `trust_remote_code`, nên luôn khoá `revision`. mmBERT vẫn là mô hình chính và XLM-R là mốc so sánh theo đề cương; chỉ đổi mô hình chính khi có kết quả nhiều seed và giảng viên đồng ý.
+- LFM2.5 phải nạp bằng `load_as = "masked_lm"`; dùng `AutoModel` trực tiếp sẽ khởi tạo ngẫu nhiên mọi trọng số mà chỉ cảnh báo. Luôn nạp encoder qua `load_encoder`, hàm này dừng nếu thiếu trọng số.
 - Ba mô hình được cấu hình trong `configs/encoder.toml`, huấn luyện bằng `python -m scam.models.encoder`.
 
 ## So sánh công bằng
@@ -58,7 +59,7 @@ Luôn tách **vi**, **en** và chung; tách thêm theo `origin` khi đủ mẫu.
 - Phát hiện lừa đảo: precision, recall, PR-AUC. Không chỉ báo cáo accuracy.
 - Cảnh báo sớm: tỷ lệ hội thoại lừa đảo được cảnh báo **trước** lượt yêu cầu tiền/OTP; số lượt đến cảnh báo đầu tiên (báo cáo kèm tỷ lệ bỏ sót); tỷ lệ hội thoại bình thường bị báo động ít nhất một lần.
 
-Chọn ngưỡng trên **val**, cố định, rồi mới chạy test. Vẽ đường đánh đổi giữa độ sớm và báo động giả.
+Chọn ngưỡng trên **val**, cố định, rồi mới chạy test. Khi val bị tách hoàn toàn thì ngưỡng lấy điểm giữa, và ưu tiên so bằng PR-AUC vì F1 lúc đó phụ thuộc nhiều vào ngưỡng. Vẽ đường đánh đổi giữa độ sớm và báo động giả.
 
 ## Lưu vết thực nghiệm
 
