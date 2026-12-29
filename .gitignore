@@ -1,0 +1,32 @@
+# Dữ liệu, trọng số, kết quả chạy
+data/*/*
+experiments/*
+models/
+!.gitkeep
+*.safetensors
+*.bin
+*.pt
+*.onnx
+*.wav
+*.mp3
+*.m4a
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Cá nhân
+.env
+.claude/settings.local.json
+.vscode/
+.idea/
+~$*

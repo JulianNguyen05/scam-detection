@@ -1,0 +1,99 @@
+# Nhận diện và cảnh báo lừa đảo qua cuộc gọi, tin nhắn
+
+Đồ án tốt nghiệp, Khoa Công nghệ Thông tin, Trường Đại học Nha Trang. Hệ thống dùng học sâu để nhận diện thủ đoạn, mức nguy cơ và cảnh báo sớm theo diễn biến hội thoại tiếng Việt và tiếng Anh.
+
+> **Trạng thái:** mới có khung dự án. Chưa có mô hình, nên API phân tích trả về mã 503.
+
+## Công nghệ
+
+| Phần | Lựa chọn |
+|---|---|
+| Mô hình | Python, PyTorch, Transformers (mmBERT, XLM-RoBERTa), GRU |
+| Tiếng nói | PhoWhisper, Whisper qua faster-whisper |
+| API | FastAPI, Pydantic |
+| Giao diện | React, TypeScript, Vite |
+| Hạ tầng | uv, Docker Compose, GitHub Actions; huấn luyện trên Google Colab |
+
+## Cấu trúc
+
+```
+src/scam/        lõi dùng chung cho huấn luyện và web
+web/backend/     API
+web/frontend/    giao diện
+notebooks/       notebook Colab, chỉ gọi mã trong src/
+configs/         cấu hình thực nghiệm
+data/            dữ liệu (không đưa vào git)
+experiments/     kết quả từng lần chạy (không đưa vào git)
+tests/           kiểm thử
+docs/  report/   đề cương, báo cáo
+```
+
+## Chạy bằng Docker
+
+```powershell
+docker compose up --build
+```
+
+Mở http://localhost:8088. Đổi cổng bằng `WEB_PORT` trong `.env` (xem `.env.example`).
+
+## Phát triển
+
+Cần Python 3.11+, Node 22+ và [uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+```powershell
+uv sync --extra web
+```
+
+```powershell
+uv run uvicorn app.main:app --app-dir web/backend --reload --port 8010
+```
+
+Ở cửa sổ khác:
+
+```powershell
+npm --prefix web/frontend install
+```
+
+```powershell
+npm --prefix web/frontend run dev
+```
+
+Mở http://localhost:5180. Tài liệu API: http://localhost:8010/api/docs.
+
+Thư viện mô hình và tiếng nói cài riêng khi cần: `uv sync --extra web --extra ml --extra asr`.
+
+## Kiểm tra trước khi commit
+
+```powershell
+uv run ruff check .
+```
+
+```powershell
+uv run ruff format --check .
+```
+
+```powershell
+uv run pytest
+```
+
+```powershell
+npm --prefix web/frontend run lint
+```
+
+```powershell
+npm --prefix web/frontend run build
+```
+
+GitHub Actions chạy lại các bước này và build Docker ở mỗi pull request.
+
+## Huấn luyện trên Colab
+
+1. Mở `notebooks/00_colab_setup.ipynb` trên Colab, chọn runtime có GPU.
+2. Nếu kho riêng tư: tạo fine-grained token chỉ có quyền đọc *Contents* của kho này, lưu vào mục Secrets của Colab với tên `GITHUB_TOKEN`. Không dán token vào notebook.
+3. Sửa `REPO` ở ô đầu rồi chạy lần lượt.
+
+## Quy ước
+
+- Không commit thẳng vào `main`: tạo nhánh `feat/...`, `fix/...`, `exp/...` rồi mở pull request.
+- Commit theo dạng `feat: ...`, `fix: ...`, `docs: ...`, `exp: ...`.
+- Không đưa dữ liệu, bản ghi âm, trọng số hay khoá bí mật vào git.

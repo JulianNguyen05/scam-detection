@@ -1,0 +1,27 @@
+:root {
+  font: 18px/1.5 system-ui, sans-serif;
+  color: #1b2430;
+  background: #f5f7f9;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 44rem; margin: 0 auto; padding: 2rem 1rem; }
+h1 { margin: 0; line-height: 1.2; }
+form, label { display: grid; gap: 0.5rem; }
+form { gap: 1rem; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; }
+select, textarea, button { font: inherit; padding: 0.7rem; border-radius: 6px; }
+select, textarea { width: 100%; border: 1px solid #75808d; background: #fff; color: inherit; }
+textarea { resize: vertical; }
+button { border: 0; background: #0b5cad; color: #fff; font-weight: 600; cursor: pointer; }
+button:disabled { background: #d5dbe1; color: #4d5864; cursor: not-allowed; }
+:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
+.notice { padding: 0.8rem 1rem; border-radius: 6px; background: #fff0c9; color: #573f00; }
+.result { margin-top: 1.5rem; padding: 1rem; border: 3px solid; border-radius: 6px; background: #fff; }
+.result h2 { margin: 0; }
+.result li { overflow-wrap: anywhere; }
+.result small { display: block; color: #4d5864; }
+.risk-0 { border-color: #5b6875; }
+.risk-1 { border-color: #b77900; }
+.risk-2 { border-color: #c64a00; }
+.risk-3 { border-color: #b00020; }
