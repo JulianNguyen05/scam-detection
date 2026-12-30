@@ -1,0 +1,9 @@
+{
+  "reviewer": "Claude (AI), không phải người",
+  "date": "2026-12-30",
+  "method": "Cùng một AI soạn và đọc lại từng lượt val, test theo hướng dẫn gán nhãn và các nguồn trong nguon-vi-dot-2.md",
+  "conversations": 60,
+  "turns": 472,
+  "turns_changed": 8,
+  "digest": "7c7ebc5b7119"
+}

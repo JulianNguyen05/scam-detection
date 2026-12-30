@@ -143,9 +143,10 @@ def test_risk_follows_the_four_questions(body, expected):
     assert risks(body) == expected
 
 
-def test_batches_keep_situations_balanced_and_in_one_split():
-    source = Path(__file__).parents[1] / "annotation/vi-dot-1.txt"
-    rows = parse_source(source.read_text(encoding="utf-8"), "vi-dot-1")
+@pytest.mark.parametrize("batch", ["vi-dot-1", "vi-dot-2"])
+def test_batches_keep_situations_balanced_and_in_one_split(batch):
+    source = Path(__file__).parents[1] / f"annotation/{batch}.txt"
+    rows = parse_source(source.read_text(encoding="utf-8"), batch)
     groups = {}
     for r in rows:
         groups.setdefault(r["group_id"], []).append((r["split"], r["is_scam"]))
@@ -212,9 +213,10 @@ def test_ai_review_does_not_unlock_the_final_file(tmp_path, monkeypatch):
     assert "ai_reviewed" in (tmp_path / "vi-nhap.jsonl").read_text(encoding="utf-8")
 
 
-def test_every_val_and_test_situation_has_a_source():
-    table = Path("annotation/nguon-vi-dot-1.md").read_text(encoding="utf-8")
-    text = Path("annotation/vi-dot-1.txt").read_text(encoding="utf-8")
+@pytest.mark.parametrize("batch", ["vi-dot-1", "vi-dot-2"])
+def test_every_val_and_test_situation_has_a_source(batch):
+    table = Path(f"annotation/nguon-{batch}.md").read_text(encoding="utf-8")
+    text = Path(f"annotation/{batch}.txt").read_text(encoding="utf-8")
     listed = set(re.findall(r"(?m)^(\d+)\. .+\(https://\S+\)$", table))
     for scenario, situation, split in re.findall(r"(?m)^## (\w+) (\w+) (\w+)", text):
         row = re.search(rf"(?m)^\| {scenario} {situation} \|.*$", table)[0]
