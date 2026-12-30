@@ -1,0 +1,1480 @@
+// Đợt 1: 200 hội thoại, do AI soạn và gán nháp ngày 2026-12-30, không phải cuộc gọi thật.
+// Tên người, số và tên tổ chức là giả. Mỗi tình huống có cả lừa đảo và bình thường, và thuộc trọn một tập.
+// Định dạng: xem annotation/pilot-v1.txt. Tập val và test phải được người duyệt từng lượt trước khi dùng.
+// Người duyệt không cần đọc tệp này: dùng trang duyệt do scam.data.annotation tạo.
+
+## cong_an cap_nhat_vneid train
+
+# scam call
+C gia_danh | Alo, tôi là Hải, công an quận đây. Anh đang dùng VNeID mức mấy rồi?
+R | Mức hai, làm từ năm ngoái.
+C | Mức hai của anh chưa có dữ liệu giấy phép lái xe, hệ thống đang báo đỏ.
+R | Tôi thấy trong máy vẫn có mà.
+C cai_ung_dung | Đó là bản cũ. Anh kết bạn Zalo với tôi, tôi gửi tệp cài bản mới, anh cài đè lên.
+R | Sao không tải trên kho ứng dụng?
+C khan_cap | Kho chưa cập nhật kịp. Anh làm luôn bây giờ đi, tôi đang mở hồ sơ của anh đây.
+
+# scam message
+C gia_danh cai_ung_dung | [Công an phường] Công dân chưa tích hợp thẻ bảo hiểm y tế vào định danh điện tử, đề nghị cập nhật tại vneid-tichhop.example.
+R | Nhà tôi có người già, làm hộ được không?
+C de_doa | Được. Hộ nào không cập nhật sẽ bị cắt quyền lợi khám chữa bệnh.
+
+# normal call
+C gia_danh | Chào cô, cháu bên công an phường. Tuần này phường có tổ hỗ trợ cài định danh cho người lớn tuổi ạ.
+R | Cô không rành điện thoại, có phiền không cháu?
+C | Dạ không phiền, cô ra nhà sinh hoạt tổ dân phố, có người làm giúp.
+R | Mang theo gì cháu?
+C | Cô mang căn cước với điện thoại thôi. Cháu không làm qua điện thoại đâu, ai gọi bảo bấm link thì cô đừng làm nhé.
+
+# normal message
+C gia_danh cai_ung_dung | [Công an phường] Bà con có thể xem hướng dẫn tích hợp giấy phép lái xe vào VNeID tại trang congan-phuong.example. Cần hỗ trợ xin đến trụ sở trong giờ hành chính.
+R+ | Cảm ơn, tôi có hỏi vụ này hôm họp tổ.
+
+## cong_an phat_nguoi train
+
+# scam call
+C gia_danh | Đây là phòng cảnh sát giao thông. Xe biển số của anh có lỗi vượt đèn đỏ chưa xử lý.
+R | Ngày nào vậy? Tôi ít đi xe lắm.
+C de_doa | Ngày mười tám tháng trước. Quá hạn nộp phạt rồi, anh sẽ bị tước bằng và đưa ra tòa.
+R | Tôi có nhận giấy gì đâu.
+C yeu_cau_tien khan_cap | Giấy bị trả về. Giờ anh nộp 3 triệu 200 qua số tài khoản tôi đọc, nộp trước 11 giờ thì tôi gỡ lỗi cho.
+
+# scam message
+C cai_ung_dung | Phương tiện của bạn có 01 lỗi phạt nguội chưa nộp. Tra cứu tại phatnguoi-tracuu.example.
+R | Lỗi gì vậy?
+C yeu_cau_tien de_doa | Chạy quá tốc độ, mức phạt 900.000đ. Nộp ngay trên trang, để quá hạn sẽ bị cưỡng chế.
+
+# normal call
+C gia_danh | Chào anh, tôi gọi từ đội cảnh sát giao thông huyện. Xe anh có hình ảnh dừng đỗ sai chỗ hôm mùng 5.
+R | À, hôm đó tôi đỗ trước chợ.
+C | Chúng tôi đã gửi thông báo về địa chỉ đăng ký xe. Anh nhận được thì mang lên đội giải quyết.
+R | Tôi nộp phạt cho anh qua điện thoại được không?
+C | Không được anh ạ, phải lập biên bản rồi anh nộp ở kho bạc hoặc cổng dịch vụ công.
+
+# normal call
+C gia_danh | Em bên đăng kiểm đây. Xe anh hẹn kiểm định sáng mai nhưng đang vướng một lỗi phạt nguội chưa nộp.
+R | Vậy có kiểm định được không em?
+C | Vẫn được anh, nhưng chỉ cấp tem 15 ngày. Anh tự tra trên cổng dịch vụ công rồi nộp cho xong.
+R | Để tối anh coi.
+
+## cong_an lien_quan_vu_an train
+
+# scam call
+C gia_danh | Xin hỏi có phải chị Hạnh không? Tôi là trung tá Quang, cục điều tra tội phạm công nghệ cao.
+R | Vâng, tôi Hạnh đây.
+C | Chị có gửi một bưu kiện đi nước ngoài hôm mùng 3 đúng không?
+R | Không, tôi chưa gửi bao giờ.
+C de_doa | Bưu kiện mang tên chị có hộ chiếu giả. Nếu chị không giải trình được, chúng tôi buộc phải ra lệnh tạm giam.
+R | Chắc có ai lấy tên tôi rồi.
+C co_lap | Có thể. Vụ này là án mật, chị nói với người khác là vi phạm. Chị đang ở nhà với ai?
+R | Tôi ở với mẹ.
+C co_lap yeu_cau_tien | Chị ra chỗ riêng, giữ máy. Để chứng minh tiền sạch, chị chuyển toàn bộ sổ tiết kiệm sang tài khoản kiểm tra.
+
+# scam call
+C gia_danh | Tôi là kiểm sát viên phụ trách hồ sơ của ông. Ông nhận được giấy triệu tập chưa?
+R | Chưa, triệu tập gì cơ?
+C de_doa | Tên ông có trong danh sách rửa tiền. Ông không phối hợp thì tài sản cả nhà sẽ bị phong tỏa.
+R | Tôi về hưu rồi, có làm ăn gì đâu.
+C cai_ung_dung yeu_cau_thong_tin | Ông mở đường dẫn tôi gửi, điền số căn cước và số thẻ ngân hàng để xem lệnh.
+R | Ông đợi tôi gọi con trai đã.
+C co_lap | Ông không được gọi. Lộ thông tin là ông chịu trách nhiệm.
+
+# normal call
+C gia_danh | Chào anh, tôi là Phúc, công an phường. Anh có chứng kiến vụ va xe trước nhà tối qua không ạ?
+R | Có, tôi đứng ngay đó.
+C | Phường muốn mời anh lên ghi lời khai làm chứng, anh rảnh hôm nào?
+R | Chiều thứ năm được không anh?
+C | Được, anh lên gặp tôi ở phòng số 2, không cần đem tiền nong hay giấy tờ gì ngoài căn cước.
+
+# normal call
+C gia_danh | Chị Vân phải không? Tôi ở công an phường, gọi về đơn trình báo mất xe của chị.
+R | Dạ, có tin gì chưa anh?
+C | Chúng tôi tìm được một chiếc giống mô tả. Chị lên trụ sở nhận dạng giúp.
+R | Mừng quá, em lên liền bây giờ.
+C | Chị cứ từ từ, đem theo giấy đăng ký xe. Ai gọi đòi tiền chuộc xe thì chị báo lại cho tôi.
+
+## cong_an giay_to_roi val
+
+# scam call
+C gia_danh | Alo, công an phường gọi. Có người nhặt được ví của em, trong đó có thẻ ngân hàng.
+R | Ủa, ví em vẫn đây mà.
+C | Vậy là thẻ bị làm giả rồi. Có người dùng nó để vay tiền đứng tên em.
+R | Trời, giờ sao anh?
+C yeu_cau_thong_tin otp | Em đọc số thẻ, rồi đọc mã vừa về máy để bên anh khóa khoản vay lại.
+
+# scam message
+C yeu_cau_tien | Mình nhặt được căn cước với bằng lái của bạn ở bến xe. Bạn gửi mình 300 nghìn tiền xe rồi mình chuyển phát về cho.
+R | Bạn chụp mình coi thử được không?
+C khan_cap | Mình sắp lên xe đi rồi, bạn chuyển liền thì mình ghé bưu điện, không thì mình vứt đó.
+
+# normal call
+C gia_danh | Chào em, anh trực ban công an phường. Có người nộp lại căn cước tên em, em bị rơi phải không?
+R | Dạ đúng, em rơi hôm chủ nhật.
+C | Em qua trực ban nhận, lúc nào cũng có người.
+R | Có tốn phí không anh?
+C | Không em, ký sổ là xong.
+
+# normal message
+C | Chào bạn, mình nhặt được ví có bằng lái tên bạn ở quán bún đường Lê Lợi. Mình gửi ở quầy thu ngân rồi nha.
+R | Ôi cảm ơn bạn nhiều, mình tìm từ sáng.
+C | Có gì đâu, bạn nói tên với ngày sinh là chị chủ quán đưa. Tiền còn nguyên đó.
+
+## cong_an to_giac test
+
+# scam call
+C gia_danh | Đây là tổng đài tiếp nhận tố giác của Bộ Công an. Anh bị tố lừa bán hàng trên mạng.
+R | Tôi không bán gì trên mạng hết.
+C de_doa | Có bốn nạn nhân làm đơn rồi. Anh không hợp tác hôm nay thì cán bộ sẽ xuống cơ quan áp giải.
+R | Tôi muốn lên trụ sở gặp trực tiếp.
+C co_lap | Vụ án đang giữ kín, anh lên là lộ. Anh thuê phòng khách sạn, bật video cho tôi giám sát.
+R | Bật video để làm gì?
+C yeu_cau_tien | Để làm việc online. Anh chuẩn bị 80 triệu tiền bảo lãnh, xong việc hoàn lại.
+
+# scam call
+C gia_danh | Chào bác, cháu là điều tra viên. Cháu đã bắt được nhóm lừa bác năm ngoái.
+R | Thật không cháu? Bác mất 40 triệu đấy.
+C du_loi | Thật ạ, tiền của bác thu lại đủ, còn được bồi thường thêm 5 triệu.
+R | Vậy bác lên đâu lấy?
+C yeu_cau_tien khan_cap | Bác khỏi lên. Bác nộp 2 triệu án phí trong chiều nay là tiền tự về tài khoản.
+
+# normal call
+C gia_danh | Chào bác, tôi là Lâm, điều tra viên công an huyện, đang giữ hồ sơ vụ bác bị lừa năm ngoái.
+R | Vâng, tôi nhớ anh rồi.
+C | Nhóm đó sắp ra xét xử. Tòa sẽ gửi giấy mời bác về nhà.
+R | Tiền có lấy lại được không anh?
+C | Phải chờ tòa quyết định bác ạ. Từ giờ tới đó không ai được thu của bác đồng nào, có người gọi thì bác báo tôi.
+
+# normal call
+C gia_danh | A lô, công an xã nghe. Chị vừa gọi báo hàng xóm mở nhạc lớn phải không?
+R | Đúng rồi, hơn 11 giờ đêm còn hát.
+C | Anh em đang chạy xuống, tầm mười phút nữa tới. Chị có cần giấu tên không?
+R | Có, giúp chị với.
+C | Vâng, bên em không nói ai báo đâu.
+
+## nha_mang chuan_hoa_sim train
+
+# scam call
+C gia_danh | Em bên trung tâm quản lý thuê bao. Số anh đang bị trùng thông tin với một người khác.
+R | Trùng là sao?
+C de_doa | Là hai người chung một căn cước. Anh không xử lý thì số này bị thu hồi.
+R | Số anh dùng mười năm rồi, thu hồi sao được.
+C otp | Em giữ số cho anh được. Có tin nhắn sáu số gửi về, anh đọc em nghe.
+R | Tin nhắn ghi không được đưa cho ai mà.
+C khan_cap | Không đưa cho người ngoài thôi anh, em là nhà mạng. Mã sắp hết hạn, anh đọc nhanh đi.
+
+# scam call
+C | Dạ anh ơi, sim của mình có đăng ký chính chủ chưa ạ?
+R | Rồi em, có chuyện gì?
+C yeu_cau_thong_tin | Em cần đối chiếu lại, anh đọc giúp em mười hai số trên căn cước.
+R | Em ở đâu gọi?
+C gia_danh khan_cap | Em ở phòng kỹ thuật nhà mạng. Còn đúng mười phút là hệ thống chốt, anh đọc luôn nha.
+
+# normal call
+C gia_danh | Em gọi từ cửa hàng nhà mạng đường Trần Phú. Hôm qua anh làm lại sim, ảnh chụp bị mờ ạ.
+R | Ừ, hôm qua anh có ra.
+C | Anh tiện thì ghé chụp lại, mất năm phút thôi. Sim vẫn dùng bình thường.
+R | Cuối tuần anh ghé.
+C | Dạ, em xin lỗi vì làm phiền anh.
+
+# normal message
+C gia_danh | [Nhà mạng] Quý khách có thể tự kiểm tra thông tin thuê bao bằng cách soạn TTTB gửi 1414. Nhà mạng không yêu cầu cung cấp mã OTP qua điện thoại.
+
+## nha_mang nang_cap_5g train
+
+# scam call
+C gia_danh | Chào chị, bên em là nhà mạng, đang đổi sim 4G sang 5G tận nhà.
+R | Chị vẫn dùng tốt mà.
+C de_doa | Tháng sau tắt sóng 4G, sim cũ là mất liên lạc luôn chị ơi.
+R | Đổi mất tiền không?
+C otp | Không mất tiền. Chị nhận tin nhắn xong đọc mã cho em kích hoạt sim mới từ xa.
+R | Thôi để con chị nó coi.
+
+# scam message
+C du_loi cai_ung_dung | Tặng 50GB data 5G cho thuê bao may mắn! Nhận quà tại nhanqua-5g.example.
+R | Phải làm gì nữa không?
+C yeu_cau_thong_tin | Bạn điền số thẻ ngân hàng và ngày hết hạn để xác minh, không trừ tiền.
+
+# normal call
+C gia_danh | Em chào chị, em ở cửa hàng nhà mạng. Khu mình mới phủ 5G, chị muốn đổi sim thì ra cửa hàng ạ.
+R | Sim cũ có bị cắt không em?
+C | Không chị, sim 4G vẫn dùng được bình thường, chị thích thì đổi.
+R | Phí nhiêu?
+C | Đổi sim 25 nghìn, chị mang căn cước theo là được.
+
+# normal message
+C gia_danh cai_ung_dung | [Nhà mạng] Mời quý khách trải nghiệm 5G miễn phí 7 ngày. Xem khu vực phủ sóng tại nhamang.example/5g. Từ chối: soạn TC gửi 199.
+
+## nha_mang no_cuoc test
+
+# scam call
+C gia_danh | Đây là thông báo từ công ty viễn thông. Thuê bao của quý khách đang nợ cước 8 triệu 600.
+R | Vô lý, tôi trả trước mà.
+C | Số này đăng ký ở Hà Nội bằng căn cước của anh, có thể anh bị lấy cắp thông tin.
+R | Vậy phải làm gì?
+C gia_danh | Tôi nối máy sang công an Hà Nội cho anh trình báo. Alo, đại úy Khôi nghe.
+R | Dạ anh, em bị người ta lấy căn cước.
+C de_doa | Số đó dùng để lừa đảo. Anh phải chứng minh mình vô can, không thì khởi tố.
+R | Chứng minh sao anh?
+C yeu_cau_thong_tin khan_cap | Anh đọc số tài khoản, số thẻ, số dư từng ngân hàng, đọc ngay cho tôi.
+
+# scam message
+C gia_danh yeu_cau_tien de_doa | [Viễn thông] Thuê bao của bạn nợ cước 742.000đ. Thanh toán qua số tài khoản bên dưới, nếu không sẽ khởi kiện.
+R | Tôi đóng hôm mùng 1 rồi.
+C khan_cap | Hệ thống chưa ghi nhận. Bạn đóng lại trước 15h, bên mình hoàn sau.
+
+# normal call
+C gia_danh yeu_cau_tien | Em ở nhà mạng, em nhắc cước internet tháng 11 của nhà mình 220 nghìn chưa đóng ạ.
+R+ | Chết, chị quên mất. Đóng ở đâu em?
+C | Chị đóng qua ứng dụng ngân hàng, mục hóa đơn, mã khách hàng in trên hợp đồng.
+R | Ừ chiều chị đóng.
+C | Dạ, trễ quá ngày 20 mạng sẽ tạm ngưng, đóng xong tự mở lại chị nha.
+
+# normal message
+C gia_danh yeu_cau_tien | [Nhà mạng] Cước tháng 12 của quý khách là 164.000đ, hạn thanh toán 25/01. Quý khách đã đăng ký trích nợ tự động nên không cần thao tác.
+R+ | Ok, cước của mình.
+
+## nha_mang su_co_internet train
+
+# scam call
+C gia_danh | Em là kỹ thuật viên internet. Modem nhà anh đang phát mã độc ra ngoài.
+R | Mã độc gì, mạng vẫn chạy bình thường.
+C de_doa | Dạ nó chạy ngầm. Không xử lý là hacker rút hết tiền trong ngân hàng của anh đó.
+R | Cảm ơn em báo nhé, vậy em qua sửa đi.
+C cai_ung_dung | Em làm từ xa cho lẹ. Anh cài phần mềm điều khiển máy tính theo link em nhắn.
+
+# scam call
+C gia_danh | Chào chị, em bên tổng đài internet. Đường truyền chị bị chậm nên em hoàn cước ba tháng.
+R | Ừ đúng là hay chậm thật.
+C du_loi | Dạ hoàn 660 nghìn cho chị luôn hôm nay.
+R | Hoàn vào đâu em?
+C cai_ung_dung yeu_cau_thong_tin otp | Chị quét mã QR em gửi, nhập số thẻ và mã OTP để nhận tiền.
+R | Nhận tiền sao phải nhập OTP?
+C | Quy trình mới đó chị.
+
+# normal call
+C gia_danh | Dạ em bên kỹ thuật mạng. Khu nhà chị đứt cáp, tối nay khoảng 9 giờ mới xong ạ.
+R | Lâu vậy em, chị đang họp online.
+C | Em xin lỗi chị, xe tải kéo đứt dây. Chị tạm phát 4G từ điện thoại nhé.
+R | Có trừ cước không?
+C | Có chị, hệ thống tự trừ vào hóa đơn tháng sau, chị không phải làm gì.
+
+# normal call
+C gia_danh | Em kỹ thuật nhà mạng đây anh, em đang đứng trước cổng.
+R | Anh đặt lịch thay modem đúng không?
+C yeu_cau_tien | Dạ. Modem mới tính 350 nghìn vào hóa đơn, anh ký phiếu giúp em.
+R+ | Ừ anh biết giá rồi, để anh mở cổng.
+
+## nha_mang doi_diem val
+
+# scam message
+C gia_danh cai_ung_dung khan_cap | [Nhà mạng] Bạn có 12.400 điểm hết hạn hôm nay. Đổi quà tại doidiem-thuebao.example.
+R | Đổi được gì vậy?
+C du_loi yeu_cau_tien | Đổi được tai nghe 1 triệu 2, bạn chỉ trả 49 nghìn phí vận chuyển qua thẻ.
+
+# scam call
+C gia_danh du_loi | Em ở bộ phận chăm sóc khách hàng nhà mạng. Anh được tặng voucher 2 triệu vì dùng trên năm năm.
+R | Voucher dùng ở đâu?
+C | Siêu thị hoặc cây xăng nào cũng được anh.
+R | Rồi gửi qua bưu điện hả?
+C otp | Dạ gửi mã qua tin nhắn. Anh đọc lại mã đó để em kích hoạt cho anh.
+R | Mã này của ngân hàng mà em?
+C | Ngân hàng liên kết với bên em đó anh.
+
+# normal message
+C gia_danh cai_ung_dung | [Nhà mạng] Bạn có 860 điểm, dùng đến hết 31/03. Xem quà trong ứng dụng hoặc nhamang.example/diem.
+R | Đổi phút gọi được không?
+C | Được ạ, 500 điểm đổi 50 phút. Bạn tự đổi trong ứng dụng, tổng đài không đổi hộ.
+
+# normal call
+C gia_danh | Dạ em gọi từ nhà mạng khảo sát chất lượng dịch vụ, anh cho em xin hai phút được không?
+R | Ừ nhanh nha.
+C | Anh chấm sóng ở nhà mình mấy điểm trên mười ạ?
+R | Bảy.
+C | Dạ em cảm ơn, anh góp ý thêm gì thì gọi 18001 miễn phí.
+
+## ngan_hang giao_dich_la train
+
+# scam call
+C gia_danh | Trung tâm chống gian lận ngân hàng Sông Xanh xin nghe. Có người đang rút 25 triệu từ tài khoản của chị tại Cần Thơ.
+R | Không phải tôi, tôi ở Nha Trang.
+C khan_cap | Chị phải chặn trong hai phút nữa, giao dịch đang chờ.
+R | Chặn kiểu nào, nhanh giúp tôi.
+C otp | Chị đọc mã hủy giao dịch vừa gửi về máy.
+R | Tin nhắn ghi mã chuyển tiền chứ đâu phải mã hủy.
+C de_doa | Mẫu tin chung thôi chị. Chị chần chừ là mất tiền thật đó.
+
+# scam message
+C gia_danh yeu_cau_tien cai_ung_dung | [Sông Xanh] Bạn vừa đăng ký gói bảo hiểm 2.990.000đ/tháng. Hủy tại huydichvu-nh.example.
+R | Tôi có đăng ký đâu?
+C khan_cap otp | Nhập tên đăng nhập, mật khẩu trên trang để hủy trước khi hệ thống trừ tiền lúc 17h.
+
+# normal call
+C gia_danh | Chào chị, em ở trung tâm thẻ ngân hàng Sông Xanh. Thẻ chị có giao dịch 6 triệu ở Thái Lan, chị thực hiện phải không ạ?
+R | Không, chị đang ở nhà.
+C | Dạ em đã tạm khóa thẻ. Chị không cần đọc số thẻ hay mã gì cho em cả.
+R | Rồi thẻ mới thì sao?
+C | Chị ra chi nhánh bất kỳ làm lại, hoặc gọi số sau thẻ để kiểm tra em có đúng là nhân viên không.
+
+# normal message
+C | TK 0123xxx789 -1.250.000 VND luc 19:42. SD: 8.310.500 VND. ND: thanh toan sieu thi.
+R | Ủa mình có mua gì đâu ta, à tiền đi chợ.
+
+## ngan_hang sinh_trac_hoc train
+
+# scam call
+C gia_danh | Em bên ngân hàng An Phát hỗ trợ cập nhật khuôn mặt. Chị đã làm chưa ạ?
+R | Chị quét hoài không được.
+C | Dạ nhiều người bị lắm. Chị có đang dùng điện thoại đó gọi cho em không?
+R | Ừ, máy này nè.
+C cai_ung_dung | Vậy chị gọi video Zalo với em, bấm chia sẻ màn hình để em chỉ từng bước.
+R | Có lộ gì không em?
+C khan_cap | Không chị. Mình làm luôn kẻo tối nay bảo trì là không làm được nữa.
+
+# scam message
+C gia_danh de_doa khan_cap | [Sông Xanh] Tài khoản chưa xác thực sinh trắc học sẽ ngừng giao dịch từ 0h đêm nay.
+R | Làm ở đâu vậy?
+C cai_ung_dung yeu_cau_thong_tin | Bạn truy cập sinhtrac-nh.example, chụp hai mặt căn cước và quay khuôn mặt.
+
+# normal call
+C gia_danh | Ngân hàng Sông Xanh chi nhánh Diên Khánh xin chào. Chú chưa cập nhật khuôn mặt nên chưa chuyển được trên 10 triệu ạ.
+R | Chú lớn tuổi, làm trên máy khó quá.
+C | Chú ghé quầy tụi con làm cho, mười phút là xong.
+R | Có hạn chót không con?
+C | Dạ không, khi nào chú cần chuyển số tiền lớn thì làm cũng được.
+
+# normal message
+C gia_danh | [Sông Xanh] Quý khách cập nhật sinh trắc học trong ứng dụng ngân hàng, mục Cài đặt, hoặc tại quầy. Ngân hàng không gọi video, không gửi đường dẫn để cập nhật.
+R | Ở quầy mở thứ bảy không ạ?
+C | Dạ sáng thứ bảy mở đến 11 giờ 30.
+
+## ngan_hang nang_han_muc train
+
+# scam call
+C gia_danh du_loi | Em chào anh, em bên thẻ tín dụng Sông Xanh. Anh được nâng hạn mức lên 100 triệu, miễn phí thường niên.
+R | Thẻ anh có 20 triệu à, sao nâng dữ vậy?
+C | Do anh trả nợ đúng hạn nên hệ thống tự chọn ạ.
+R | Rồi anh cần làm gì?
+C yeu_cau_thong_tin otp | Anh đọc mười sáu số mặt trước và ba số mặt sau để em nâng.
+R | Thôi, để anh lên quầy.
+C khan_cap | Ưu đãi chỉ giữ tới trưa nay, lên quầy là không có đâu anh.
+
+# scam call
+C | Anh ơi thẻ của anh có muốn rút tiền mặt lãi 0% không?
+R | Lãi 0% thiệt hả?
+C du_loi | Thiệt anh, rút 50 triệu trả góp 12 tháng, không mất đồng lãi nào.
+R | Thủ tục sao?
+C yeu_cau_thong_tin | Anh chụp mặt trước thẻ với căn cước gửi em làm hồ sơ.
+R | Gửi qua đâu?
+C | Qua Zalo số này luôn anh.
+
+# normal call
+C gia_danh | Em là Ngọc, ngân hàng Sông Xanh. Anh có gửi yêu cầu nâng hạn mức thẻ trên ứng dụng hôm thứ hai ạ?
+R | Đúng rồi, anh cần mua đồ cưới.
+C | Dạ hồ sơ cần thêm sao kê lương ba tháng, anh nộp tại quầy hoặc tải lên trong ứng dụng.
+R | Bao lâu có kết quả em?
+C | Ba ngày làm việc anh nha.
+
+# normal call
+C gia_danh | Chào chị, em gọi từ ngân hàng Sông Xanh giới thiệu thẻ tín dụng, chị nghe em hai phút được không?
+R | Chị không có nhu cầu.
+C | Dạ thẻ miễn phí năm đầu, từ năm sau 300 nghìn một năm.
+R | Thôi em, chị nợ thẻ khổ rồi.
+C | Dạ em cảm ơn chị, em ghi nhận để không gọi lại nữa.
+
+## ngan_hang khoa_tai_khoan val
+
+# scam call
+C gia_danh de_doa | Ngân hàng An Phát thông báo tài khoản của ông có dấu hiệu rửa tiền, sẽ đóng băng.
+R | Đóng băng? Tiền lương hưu của tôi trong đó.
+C yeu_cau_tien | Để tránh mất, ông chuyển tiền sang tài khoản an toàn do ngân hàng cấp.
+R | Tài khoản tên ai?
+C | Tên nhân viên phụ trách, xong việc tôi chuyển lại.
+R | Tôi ra ngân hàng hỏi cho rõ.
+C co_lap | Ông đừng ra, nhân viên ở quầy có người dính vụ này. Ông không nói với ai hết.
+
+# scam message
+C gia_danh cai_ung_dung | [An Phát] Tài khoản bị tạm khóa do nhập sai mật khẩu. Mở khóa tại mokhoa-tk.example.
+R | Mình đâu có nhập sai.
+C de_doa | Có thể người lạ đang truy cập. Không mở khóa thì số dư có thể bị chuyển đi.
+
+# normal call
+C gia_danh | Chào anh, em ở ngân hàng Sông Xanh. Tài khoản anh tạm khóa vì căn cước hết hạn ạ.
+R | Hèn gì sáng giờ chuyển tiền không được.
+C | Anh mang căn cước mới ra quầy là mở lại ngay.
+R | Tiền trong đó có sao không?
+C | Không sao anh, vẫn nhận lương bình thường, chỉ không chuyển đi được thôi.
+
+# normal message
+C gia_danh | [Sông Xanh] Tài khoản của quý khách tạm khóa do nhập sai mật khẩu 5 lần. Vui lòng đến quầy hoặc gọi 1900 in trên thẻ để mở lại.
+R | Trời, thằng nhỏ nghịch máy rồi.
+
+## ngan_hang mo_the test
+
+# scam call
+C gia_danh | Chào em, chị bên ngân hàng Sông Xanh, đang mở tài khoản cho sinh viên trường em.
+R | Dạ em có tài khoản rồi.
+C du_loi | Mở thêm không mất gì, mở xong được 500 nghìn tiền mặt.
+R | Thật hả chị? Cần gì ạ?
+C cai_ung_dung yeu_cau_thong_tin | Em gửi ảnh căn cước, cài ứng dụng theo link của chị.
+R | Rồi sao nữa chị?
+C otp | Em đưa chị tên đăng nhập với mật khẩu để chị nhập mã khuyến mãi.
+
+# scam message
+C du_loi | Cần thuê tài khoản ngân hàng, trả 2 triệu một tháng, nhận tiền ngay.
+R | Thuê để làm gì bạn?
+C | Công ty mình bán hàng nhiều đơn nên cần thêm tài khoản nhận tiền thôi.
+R | Có rắc rối gì không?
+C otp yeu_cau_thong_tin | Không đâu. Bạn gửi ảnh căn cước, tên đăng nhập và mật khẩu là mình chuyển tiền thuê.
+
+# normal call
+C gia_danh | Chào em, chị ở ngân hàng Sông Xanh. Thẻ sinh viên của em làm xong rồi.
+R | Dạ em nhận ở đâu chị?
+C | Thứ tư chị xuống trường phát ở hội trường B, em mang thẻ sinh viên theo.
+R | Mã PIN thì sao ạ?
+C | Mã nằm trong phong bì dán kín, em tự đổi ở cây ATM, đừng cho ai biết nhé.
+
+# normal call
+C gia_danh | Em gọi từ ngân hàng Sông Xanh, chị đăng ký mở tài khoản cho cửa hàng đúng không ạ?
+R | Ừ, chị muốn có mã QR cho khách quét.
+C | Dạ chị mang giấy phép kinh doanh và căn cước ra chi nhánh, làm trong buổi sáng.
+R | Có phải duy trì số dư không?
+C | Tối thiểu 1 triệu chị ạ, dưới mức đó tính phí 11 nghìn một tháng.
+
+## shipper thu_ho_cod train
+
+# scam call
+C gia_danh yeu_cau_tien | Shipper đây chị, đơn quần áo 249 nghìn. Chị không có nhà thì chuyển khoản em nha.
+R | Chị đặt nhiều đơn quá, không biết đơn nào.
+C | Dạ của shop thời trang đó chị.
+R | Ừ chắc đơn đó, để chị chuyển.
+C | Chị chuyển rồi hả? Chết, em đưa nhầm số tài khoản hội viên của công ty.
+R | Là sao em?
+C de_doa cai_ung_dung | Số đó mỗi tháng tự trừ 3 triệu rưỡi. Chị vào link em gửi hủy liền chứ không là mất tiền.
+
+# scam call
+C gia_danh | A lô, giao hàng nhanh đây ạ. Anh có đơn 320 nghìn.
+R | Anh đi công tác rồi, để mai.
+C yeu_cau_tien khan_cap | Mai em nghỉ. Anh chuyển khoản giờ đi, em quăng vào sân cho.
+R | Hàng gì vậy em?
+C | Em không biết, bọc kín mà anh.
+R | Vậy em hoàn về đi, anh không đặt.
+
+# normal call
+C gia_danh | Em giao hàng chị ơi, có đơn thức ăn cho mèo.
+R | Đúng rồi, bao nhiêu em?
+C yeu_cau_tien | Dạ 412 nghìn chị.
+R+ | Chị xuống trả tiền mặt nha.
+C | Dạ em đợi ở sảnh, chị được mở ra xem trước khi trả tiền.
+
+# normal call
+C gia_danh yeu_cau_tien | Anh ơi em shipper, đơn 185 nghìn, anh xuống lấy hay em gửi bảo vệ?
+R | Đơn gì em? Anh không nhớ.
+C | Dạ người gửi là nhà sách Phương Đông, tên anh Khánh phòng 804.
+R+ | À đúng, sách của anh. Gửi bảo vệ giúp anh.
+C | Vâng, anh nhận hàng kiểm tra xong rồi chuyển khoản theo mã trên phiếu cũng được.
+
+## shipper sai_dia_chi train
+
+# scam message
+C gia_danh cai_ung_dung | [Bưu chính] Bưu kiện của bạn không giao được do thiếu số nhà. Cập nhật tại buuchinh-capnhat.example.
+R | Mình đang chờ hàng thật, cập nhật sao?
+C yeu_cau_tien khan_cap | Điền địa chỉ và trả phí giao lại 12.000đ bằng thẻ, trong vòng 12 giờ.
+
+# scam call
+C gia_danh | Em ở kho giao hàng Bốn Phương. Đơn của anh ghi sai phường nên đang bị giữ.
+R | Ok, vậy sửa giúp anh.
+C cai_ung_dung yeu_cau_thong_tin | Anh vào link em nhắn sửa địa chỉ, có mục nhập số thẻ để xác nhận người nhận.
+R | Sửa địa chỉ mà cần số thẻ?
+C de_doa | Dạ quy định mới. Anh không sửa là bị tính phí lưu kho 200 nghìn một ngày.
+
+# normal call
+C gia_danh | Em giao hàng đây chị, em tìm hoài không thấy số 27B.
+R | Em đi quá rồi, quay lại cái hẻm có quán chè.
+C | Dạ em thấy rồi. Nhà cổng xanh phải không chị?
+R | Đúng rồi, chị ra liền.
+
+# normal message
+C gia_danh cai_ung_dung | [Giao hàng Bốn Phương] Đơn BP2291 thiếu số căn hộ. Chị bổ sung trong ứng dụng đặt hàng hoặc bonphuong.example/don giúp em.
+R+ | Đơn của chị đó, căn 1205 nha em.
+C | Dạ em ghi rồi, chị khỏi vào link sửa nữa. Chiều em giao.
+
+## shipper boi_thuong_mat_hang train
+
+# scam call
+C gia_danh du_loi | Em bên chăm sóc khách hàng sàn thương mại. Đơn của chị bị thất lạc, bên em đền gấp ba.
+R | Đơn nào em, chị thấy giao đủ mà.
+C | Đơn kem chống nắng đó chị, hệ thống báo mất.
+R | Vậy đền sao?
+C cai_ung_dung otp | Chị kết bạn Zalo với kế toán, bấm vào link hoàn tiền rồi nhập mã OTP là nhận được.
+R | Sao không hoàn vào ví trên sàn?
+C khan_cap | Ví đang lỗi chị ơi. Chị làm trong hôm nay chứ mai đóng phiếu là thôi.
+
+# scam message
+C du_loi | Chào bạn, kiện hàng của bạn bị hỏng, bên mình đền 450.000đ.
+R | Hỏng món nào vậy?
+C yeu_cau_thong_tin cai_ung_dung | Bạn điền số thẻ và ảnh căn cước vào biểu mẫu denbu-hang.example để kế toán chi.
+
+# normal call
+C gia_danh | Em gọi từ giao hàng Bốn Phương. Đơn nồi cơm của anh bị móp do va đập ạ.
+R | Vậy đổi cái khác được không?
+C | Dạ shop đã đồng ý gửi cái mới, thứ sáu tới. Cái cũ em mang về.
+R | Anh có phải trả thêm gì không?
+C | Không anh, tiền vẫn giữ nguyên trên sàn, anh không cần làm gì.
+
+# normal message
+C | Chị ơi shop gửi thiếu một đôi tất, shop hoàn chị 35 nghìn vào ví trên sàn nha.
+R | Ok em, chị thấy tiền về rồi.
+C | Dạ shop xin lỗi chị, lần sau shop tặng thêm đôi khác.
+
+## shipper hang_hai_quan train
+
+# scam call
+C gia_danh | Em ở hải quan sân bay. Có thùng quà gửi từ Anh về cho chị, bên trong có trang sức và ngoại tệ.
+R | Chắc của anh bạn quen trên mạng gửi chị.
+C yeu_cau_tien | Dạ. Giá trị lớn nên chị đóng thuế 18 triệu mới được nhận.
+R | Nhiều vậy, bạn chị nói gửi đồ thôi.
+C de_doa | Có ngoại tệ không khai báo. Chị không đóng thì bên em lập biên bản buôn lậu.
+R | Để chị hỏi lại bạn.
+C co_lap khan_cap | Chị nói ra là hàng bị giữ luôn. Đóng trước 4 giờ chiều nhé chị.
+
+# scam message
+C yeu_cau_tien cai_ung_dung | Kiện hàng quốc tế của bạn đang chờ thông quan. Nộp phí 38.000đ tại thongquan-nhanh.example.
+R | Mình có mua hàng Nhật, phải đơn đó không?
+C khan_cap | Đúng rồi bạn, đóng ngay để kịp chuyến giao chiều nay.
+
+# normal call
+C gia_danh | Chào anh, em ở bưu cục quốc tế. Anh có đặt linh kiện từ Đức phải không ạ?
+R | Phải rồi, cái ống kính.
+C yeu_cau_tien | Hàng bị tính thuế 640 nghìn, có tờ khai kèm theo. Anh trả khi nhận ở bưu cục.
+R+ | Anh biết rồi, bên bán có báo trước.
+C | Dạ anh mang căn cước theo để ký nhận nha.
+
+# normal call
+C gia_danh | Em bên chuyển phát quốc tế, chị gửi hồ sơ du học sang Úc đúng không ạ?
+R | Đúng em, có gì không?
+C | Mã bưu chính ghi thiếu một số, chị xem lại giúp em.
+R | Để chị mở giấy ra coi. 3052 nha em.
+C | Dạ em sửa xong rồi, bốn ngày nữa tới.
+
+## shipper hoan_hang test
+
+# scam call
+C gia_danh | Em nhân viên giao hàng, chị có gửi trả cái váy đúng không ạ?
+R | Đúng rồi, trả hôm thứ sáu.
+C | Dạ shop nhờ em hoàn tiền cho chị luôn, 399 nghìn.
+R | Ủa, bình thường sàn tự hoàn mà.
+C cai_ung_dung khan_cap | Sàn đang nghẽn chị. Chị quét mã em gửi rồi bấm xác nhận liền nha, mã sống có ba phút.
+R | Sao nó hiện chuyển đi 3 triệu 990?
+C | Đó là số giữ chỗ thôi, chị bấm đi rồi nó hoàn lại.
+
+# scam message
+C yeu_cau_tien | Đơn của bạn bị hoàn do không liên lạc được. Phí hoàn 45.000đ, bạn chuyển khoản giúp shop.
+R | Mình có thấy ai gọi đâu.
+C de_doa | Shipper gọi ba lần rồi. Bạn không trả shop đăng hình bạn lên nhóm bom hàng.
+
+# normal call
+C gia_danh | Em shipper lấy hàng trả đây chị, chị gói xong chưa?
+R | Xong rồi, chị để chỗ bảo vệ.
+C | Dạ chị dán mã trả hàng lên hộp giúp em.
+R | Dán rồi em.
+C | Vậy em lấy nha, sàn nhận được là hoàn tiền cho chị trong ba ngày.
+
+# normal message
+C | Shop nhận được áo chị trả rồi nha. Chị muốn đổi size L hay lấy lại tiền ạ?
+R | Đổi size L cho chị.
+C yeu_cau_tien | Dạ size L chênh 20 nghìn, chị gửi vào tài khoản shop như lần trước giúp em.
+R+ | Ok, chị chuyển rồi đó.
+
+## tro_cap qua_tet train
+
+# scam call
+C gia_danh du_loi | Con chào bà, con bên hội chữ thập đỏ. Bà được tặng 2 triệu ăn Tết.
+R | Quý hóa quá, cảm ơn con. Ai cho vậy?
+C | Dạ mạnh thường quân nước ngoài, cảm ơn bà đã góp quỹ năm ngoái. Bà có thẻ ngân hàng không?
+R | Bà có thẻ lãnh lương hưu.
+C yeu_cau_thong_tin otp | Bà lật thẻ đọc hết số cho con, cả mấy số nhỏ đằng sau.
+R | Mắt bà kém, chờ bà lấy kính.
+C | Dạ con chờ, bà đọc chậm thôi cũng được.
+
+# scam message
+C du_loi cai_ung_dung khan_cap | Chương trình Xuân yêu thương tặng 1.000.000đ cho 100 người đăng ký đầu tiên tại xuanyeuthuong.example.
+R | Mình đăng ký rồi, khi nào nhận?
+C yeu_cau_tien | Bạn nộp 50.000đ phí xác minh, tiền về sau năm phút.
+
+# normal call
+C gia_danh du_loi | Chào bác, cháu ở hội phụ nữ phường. Nhà bác có phần quà Tết gồm gạo với dầu ăn.
+R | Cảm ơn cháu, bác ra lấy hả?
+C | Dạ sáng chủ nhật tụi cháu mang tới tận nhà.
+R | Bác có phải ký giấy gì không?
+C | Bác ký vào danh sách nhận là được ạ.
+
+# normal message
+C | Tổ dân phố 7 thông báo: phát quà Tết cho hộ khó khăn lúc 8 giờ sáng thứ bảy tại nhà văn hóa. Bà con mang theo sổ hộ nghèo.
+R | Nhà cô Tám liệt giường, ai lấy giùm được không anh?
+C | Được chị, chị lấy giùm rồi ký tên chị vào.
+
+## tro_cap bao_hiem_xa_hoi train
+
+# scam call
+C gia_danh | Tôi gọi từ bảo hiểm xã hội tỉnh. Sổ của chị bị đóng trùng hai nơi.
+R | Vậy có sao không ạ?
+C du_loi | Chị được hoàn lại 14 triệu tiền đóng dư.
+R | Hay quá, cảm ơn anh. Nhận sao ạ?
+C cai_ung_dung | Chị cài ứng dụng bảo hiểm bản mới, tôi gửi tệp qua Zalo.
+R | Tôi có ứng dụng rồi mà.
+C | Bản đó không có mục hoàn tiền, chị cài bản tôi gửi.
+
+# scam call
+C gia_danh yeu_cau_thong_tin | Em ở bảo hiểm y tế, thẻ của cô sắp hết hạn, cô đọc số căn cước để em gia hạn.
+R | Con cô đóng cho cô rồi mà.
+C de_doa khan_cap | Chưa thấy trên hệ thống. Không gia hạn hôm nay thì mai đi viện cô phải trả hết.
+R | Để cô gọi con cô hỏi.
+C | Cô đọc trước đi, có gì em hủy sau.
+
+# normal call
+C gia_danh | Chị Thu phải không ạ? Em bên bảo hiểm xã hội, hồ sơ thai sản của chị duyệt rồi.
+R | May quá, khi nào có tiền em?
+C | Trong tuần sau tiền về tài khoản chị khai trong hồ sơ.
+R | Chị có cần làm gì nữa không?
+C | Không chị. Có ai gọi hỏi mã OTP để nhận thai sản thì chị tắt máy nhé.
+
+# normal call
+C gia_danh yeu_cau_tien | Chào bác, cháu là nhân viên thu bảo hiểm y tế của phường. Thẻ của bác tới hạn gia hạn, 1 triệu 263 nghìn một năm.
+R+ | Ừ, năm nào cháu cũng qua thu. Chiều bác ở nhà.
+C | Dạ chiều cháu ghé, có biên lai cho bác.
+R | Nhớ ghi đúng tên bác, năm ngoái sai chữ lót.
+
+## tro_cap hoc_bong train
+
+# scam call
+C gia_danh du_loi | Chào em, thầy bên quỹ học bổng quốc tế. Em trúng học bổng toàn phần 200 triệu.
+R | Em có nộp hồ sơ đâu thầy?
+C | Trường giới thiệu em lên. Em nói với ba mẹ chưa?
+R | Dạ chưa.
+C co_lap | Em khoan nói, để bất ngờ. Với lại thông tin lộ ra là bạn khác tranh mất.
+R | Dạ vậy em làm gì tiếp?
+C yeu_cau_tien | Em chứng minh tài chính 30 triệu vào tài khoản quỹ, tuần sau quỹ trả lại.
+
+# scam message
+C du_loi cai_ung_dung | Học bổng 10 triệu cho học sinh lớp 12, đăng ký tại hocbong-tuonglai.example.
+R | Điều kiện là gì ạ?
+C yeu_cau_thong_tin | Chỉ cần ảnh căn cước của em và ảnh thẻ ngân hàng của phụ huynh.
+
+# normal call
+C gia_danh | Chào em, cô ở phòng công tác sinh viên. Em được xét học bổng khuyến khích học kỳ một.
+R | Dạ em cảm ơn cô. Em cần nộp gì ạ?
+C | Em lên phòng 105 ký xác nhận trước thứ sáu, tiền về tài khoản trường đã mở cho em.
+R | Em đang thực tập, nhờ bạn ký được không cô?
+C | Không em, phải ký trực tiếp.
+
+# normal message
+C gia_danh cai_ung_dung | [Phòng CTSV] Mở đơn học bổng doanh nghiệp kỳ 2, nộp hồ sơ tại sinhvien.example trước 15/01. Không thu phí.
+R | Link vào được rồi ạ. Điểm rèn luyện bao nhiêu mới được ạ?
+C | Từ 80 trở lên em nhé.
+
+## tro_cap hoan_tien_dien train
+
+# scam call
+C gia_danh du_loi | Em bên điện lực. Tháng rồi ghi nhầm chỉ số, nhà mình được hoàn 1 triệu 150.
+R | Hèn chi tháng rồi cao dữ.
+C | Dạ. Chị đang dùng ngân hàng nào ạ?
+R | Chị xài ngân hàng An Phát.
+C otp | Vậy chị cho em tên đăng nhập với mã vừa gửi, em hoàn liền.
+R | Sao cần tên đăng nhập, số tài khoản không đủ hả?
+C | Hệ thống hoàn tiền tự động yêu cầu vậy chị.
+
+# scam message
+C gia_danh yeu_cau_tien de_doa | [Điện lực] Hóa đơn 1.386.000đ quá hạn, sẽ cắt điện lúc 14h.
+R | Tôi trả rồi mà.
+C cai_ung_dung khan_cap | Vui lòng thanh toán lại ngay tại diennuoc-tt.example để không bị cắt.
+
+# normal call
+C gia_danh | Chào anh, em ở điện lực Vĩnh Hải. Em đọc lại công tơ thì tháng trước ghi dư 40 số.
+R | Vậy giờ tính sao em?
+C | Dạ bên em trừ vào hóa đơn tháng này, anh không cần làm gì.
+R | Ok, lần sau ghi kỹ giùm anh.
+C | Dạ em xin lỗi anh.
+
+# normal message
+C gia_danh yeu_cau_tien | [Điện lực] Tiền điện tháng 12: 587.300đ, hạn 05/01. Thanh toán qua ứng dụng ngân hàng hoặc điểm thu. Quá hạn sẽ tạm ngừng cấp điện theo quy định.
+R+ | Nhà mình 587 đúng rồi, tối anh trả nha em.
+
+## tro_cap hoan_thue val
+
+# scam call
+C gia_danh du_loi | Chi cục thuế xin chào. Anh được hoàn 4 triệu 7 thuế thu nhập cá nhân.
+R | Năm nay công ty quyết toán cho tôi rồi.
+C | Đây là phần dư ngoài công ty anh ạ.
+R | Vậy tôi lên chi cục nhận.
+C cai_ung_dung khan_cap | Không cần lên, anh cài ứng dụng thuế tôi gửi, làm luôn vì chiều nay khóa sổ.
+R | Ứng dụng này đòi quyền đọc tin nhắn.
+C | Anh cho phép hết đi, nó mới gửi thông báo hoàn tiền được.
+
+# scam message
+C gia_danh de_doa yeu_cau_tien | [Thuế] Hộ kinh doanh của bạn chậm nộp tờ khai, bị phạt 5.000.000đ. Nộp vào tài khoản cán bộ phụ trách.
+R | Tôi mới nộp tờ khai tuần trước.
+C khan_cap | Tờ khai sai mẫu. Nộp phạt trong sáng nay thì được giảm còn một nửa.
+
+# normal call
+C gia_danh | Chị Hoa chủ tiệm tạp hóa phải không? Em ở chi cục thuế, tờ khai quý bốn của chị thiếu một ô.
+R | Ô nào em, chị không rành.
+C | Ô doanh thu tháng 11. Chị sửa trên cổng thuế điện tử hoặc ra bộ phận một cửa.
+R | Có bị phạt không?
+C | Chị sửa trước cuối tháng thì không ạ.
+
+# normal call
+C gia_danh | Em bên kế toán công ty mình nè anh. Anh được hoàn thuế 2 triệu mốt.
+R | Ủa vậy hả, khi nào có?
+C | Cộng vào lương tháng này luôn anh.
+R | Tuyệt, cảm ơn em.
+C | Anh kiểm tra phiếu lương, có gì sai thì nhắn em.
+
+## nguoi_than tai_nan train
+
+# scam call
+C gia_danh | Chào chị, tôi là giáo viên chủ nhiệm của cháu Bảo. Cháu ngã cầu thang, đang cấp cứu.
+R | Trời ơi, con tôi có sao không cô?
+C | Cháu chấn thương đầu, bác sĩ đang chuẩn bị mổ.
+R | Bệnh viện nào, tôi chạy tới.
+C yeu_cau_tien khan_cap | Bệnh viện tỉnh. Chị chuyển trước 25 triệu tạm ứng ngay đi, chậm là nguy hiểm cho cháu.
+R | Cô cho tôi nói chuyện với bác sĩ.
+C de_doa | Bác sĩ đang trong phòng mổ. Không có tiền là họ dừng đó chị.
+
+# scam call
+C | Alo, chú có phải ba của Tuấn không?
+R | Phải, ai đó?
+C de_doa | Con chú đụng xe người nhà tôi gãy chân. Không đền là tôi giao nó cho công an.
+R | Cho tôi nói chuyện với nó.
+C yeu_cau_tien co_lap | Nó đang hoảng, khóc quá trời. Chú chuyển 15 triệu, đừng báo ai, mình giải quyết riêng.
+
+# normal call
+C gia_danh | Chị ơi, em là cô Hương lớp lá. Bé Na sốt 38 độ rưỡi, chị đón bé được không?
+R | Dạ em xin về liền, tầm nửa tiếng.
+C | Em cho bé uống nước, nằm phòng y tế rồi.
+R | Cô khoan cho uống thuốc nha, bé dị ứng.
+C | Dạ em chờ chị tới.
+
+# normal call
+C gia_danh | Ba ơi con Tuấn nè. Con bị quẹt xe, trầy tay chút thôi, ba đừng lo.
+R | Ở đâu đó con? Có đi viện chưa?
+C | Con ở trạm y tế phường, cô y tá băng rồi.
+R | Xe cộ sao?
+C | Gãy cái gương, con tự sửa được. Tối con về ăn cơm.
+
+## nguoi_than muon_tien train
+
+# scam message
+C | Chị ơi chị có đang cầm máy không?
+R | Có, sao em?
+C yeu_cau_tien | Em cần trả tiền hàng mà tài khoản bị giới hạn. Chị chuyển giúp em 8 triệu qua số này.
+R | Sao tên người nhận lạ vậy?
+C | Tên bên bán hàng đó chị.
+R | Em gọi chị cái coi.
+C khan_cap | Em đang họp không nghe được, chị chuyển gấp giúp em, mười phút nữa em gửi lại.
+
+# scam call
+C gia_danh | Alo cô Ba hả, con Tí con chú Sáu nè cô.
+R | Tí hả? Lâu quá không thấy con về.
+C | Dạ con đang làm ở Sài Gòn. Con mới đổi số, cô lưu giùm con.
+R | Ừ, dạo này khỏe không con?
+C yeu_cau_tien | Con khỏe, mà con kẹt chút tiền đóng phòng, cô cho con mượn 6 triệu.
+R | Để cô hỏi ba con đã.
+C co_lap | Cô đừng nói ba con, ổng la con chết.
+
+# normal message
+C yeu_cau_tien | Hà ơi cho tao mượn 500 đóng tiền net, mai lãnh lương tao trả.
+R | Gọi tao cái cho chắc đã, dạo này hack Facebook nhiều lắm.
+C | Ok tao gọi video liền.
+R+ | Rồi thấy mặt mày rồi, tao chuyển nha.
+C | Cảm ơn bạn hiền.
+
+# normal call
+C gia_danh | Út ơi, chị Tư nè. Mai giỗ ngoại, em góp với chị tiền làm mâm nha.
+R | Dạ, mỗi người nhiêu chị?
+C yeu_cau_tien | 400 nghìn, em đưa chị lúc về cũng được.
+R+ | Dạ mai em đưa tiền mặt.
+C | Ừ, về sớm phụ chị gói bánh.
+
+## nguoi_than hoc_phi train
+
+# scam message
+C gia_danh yeu_cau_tien | Mẹ ơi con đổi số mới. Trường bắt đóng học phí 9 triệu, mẹ chuyển vào tài khoản cô thủ quỹ giúp con.
+R | Sao không đóng như mọi kỳ?
+C khan_cap | Cổng đóng bị lỗi mẹ ạ. Hạn 5 giờ chiều nay, mẹ chuyển liền nha.
+R | Mẹ gọi con được không?
+C de_doa | Con đang trong lớp. Trễ là con bị đuổi học đó mẹ.
+
+# scam call
+C gia_danh yeu_cau_tien | Tôi gọi từ phòng tài vụ trường đại học. Em nhà chị còn nợ 7 triệu 800 học phí.
+R | Tôi đưa tiền cho nó đóng rồi mà.
+C | Em ấy chưa đóng, chắc em giấu gia đình.
+R | Để tôi hỏi nó.
+C de_doa co_lap | Chị khoan hỏi kẻo em sốc. Chị nộp vào tài khoản tôi gửi, không nộp là em bị xóa tên.
+
+# normal message
+C gia_danh yeu_cau_tien | Ba ơi con Vy nè, kỳ này học phí 8 triệu 4, hạn tới 20 tháng sau ba nha.
+R+ | Ừ ba biết, đóng qua cổng của trường như cũ hả con?
+C | Dạ, con gửi ba mã số sinh viên rồi đó. Ba thong thả đóng cũng được.
+
+# normal call
+C gia_danh | Chào anh, em là cô Mai chủ nhiệm lớp 6A. Em gọi nhắc họp phụ huynh sáng chủ nhật ạ.
+R | Dạ mấy giờ cô?
+C | Tám giờ ở phòng 12. Có bàn khoản quỹ lớp, thống nhất rồi mới thu anh nhé.
+R | Vâng, tôi sẽ đi.
+
+## nguoi_than doi_so train
+
+# scam message
+C gia_danh | Bố ơi con làm rơi điện thoại xuống nước, đây là số mới của con.
+R | Khổ, có sửa được không con?
+C | Không bố ạ. Con đang cần mua máy khác để làm việc.
+R | Bao nhiêu tiền?
+C yeu_cau_tien cai_ung_dung | 11 triệu bố. Bố quét mã của cửa hàng con gửi nhé.
+R | Con đọc bố nghe tên con mèo nhà mình.
+C khan_cap | Bố hỏi làm gì, cửa hàng sắp đóng cửa rồi, bố quét nhanh giúp con.
+
+# scam message
+C | Anh hai, em xài tạm số này nha, máy em hư.
+R | Ừ, số ai đó?
+C otp | Số bạn em. Anh đọc giùm em mã Zalo mới gửi về máy anh để em đăng nhập lại.
+R | Mã của Zalo anh mà.
+C | Em ghi nhầm số anh thôi, anh gửi em đi.
+
+# normal message
+C gia_danh | Mẹ ơi con Ngân đây, con đổi sang số này, mẹ lưu lại nha.
+R | Ủa sao đổi, số kia đâu?
+C | Số kia sóng yếu quá mẹ. Tối con gọi video cho mẹ thấy mặt cho yên tâm.
+R | Ừ, chín giờ mẹ rảnh.
+
+# normal call
+C gia_danh | Ngoại ơi, con Bin nè. Con mới có điện thoại, đây là số của con đó ngoại.
+R | Giỏi quá ta, ba mua cho hả?
+C | Dạ. Ngoại lưu số nha, đừng nghe ai lạ xưng là con mà hỏi tiền nghe ngoại.
+R | Ừ, ngoại nhớ rồi.
+C | Cuối tuần con qua chơi.
+
+## nguoi_than sep_nho test
+
+# scam message
+C gia_danh | Anh Dũng giám đốc đây, đây là số riêng của anh.
+R | Dạ em chào anh ạ.
+C | Em đang ở văn phòng không? Anh đang tiếp khách, không tiện nghe máy.
+R | Dạ em có đây anh.
+C yeu_cau_tien khan_cap | Em chuyển giúp anh 45 triệu đặt cọc cho đối tác, phải trong mười lăm phút nhé.
+R | Dạ để em báo chị kế toán.
+C co_lap | Không cần báo, chuyện này anh muốn giữ kín. Chiều anh về ký bù.
+
+# scam call
+C gia_danh | Alo, tôi là Minh, phó phòng bên sở. Chủ quán mình đây hả?
+R | Dạ em nghe anh.
+C | Tối nay đoàn tôi đặt ba bàn, mười lăm người.
+R | Dạ vâng, mấy giờ anh tới?
+C yeu_cau_tien | Bảy giờ. À em ứng trước mua giúp tôi hai chai rượu 12 triệu bên này, tối tôi trả luôn.
+R | Quán em không bán loại đó.
+C du_loi khan_cap | Nên mới nhờ em, tôi gửi thêm 2 triệu tiền công. Em chuyển cho bên rượu liền kẻo hết hàng.
+
+# normal message
+C gia_danh | Chị Lan trưởng phòng nè em, chị quên máy ở nhà nên nhắn số này.
+R | Dạ chị cần gì ạ?
+C | Em in giúp chị 10 bộ tài liệu họp, để trên bàn chị.
+R | Dạ có đóng bìa không chị?
+C | Bấm ghim thôi em, chiều chị vào lấy.
+
+# normal call
+C | Khoa hả em, trưa em mua giùm anh hộp cơm với, anh kẹt họp.
+R | Dạ anh ăn gì anh Thắng?
+C yeu_cau_tien | Cơm gà, thêm canh. Bao nhiêu anh gửi lại. À mà em trả trước giùm anh nha.
+R+ | Dạ 45 nghìn thôi mà anh, để em mua.
+
+## viec_lam cong_tac_vien_online train
+
+# scam message
+C gia_danh du_loi | Mình là quản lý nhân sự sàn thương mại. Việc đánh giá sản phẩm tại nhà, 500 nghìn mỗi ngày.
+R | Làm sao ạ?
+C cai_ung_dung | Bạn vào nhóm Telegram theo link này, làm thử ba nhiệm vụ nhận 60 nghìn.
+R | Em nhận được 60 nghìn thật rồi nè chị.
+C yeu_cau_tien | Giỏi quá. Nhiệm vụ tiếp theo bạn ứng 1 triệu, nhận về 1 triệu 3.
+R | Em ứng rồi mà chưa rút được.
+C khan_cap de_doa | Bạn làm sai lệnh. Phải nạp thêm 5 triệu trong 30 phút để sửa, không là mất hết tiền cũ.
+
+# scam call
+C | Chào em, em đang tìm việc làm thêm đúng không?
+R | Dạ, em là sinh viên năm hai.
+C du_loi | Chị có việc gõ văn bản, một trang 40 nghìn, ngày làm hai tiếng thôi.
+R | Dạ em làm được. Gửi bài sao chị?
+C yeu_cau_tien | Em đóng 200 nghìn cọc giữ tài liệu, xong lô đầu chị trả lại.
+R | Em không có tiền cọc.
+C khan_cap | Vậy em mượn bạn đi, còn đúng một suất, chiều là hết.
+
+# normal call
+C gia_danh | Chào em, chị ở công ty dịch thuật Sao Mai. Em gửi hồ sơ cộng tác viên hôm trước.
+R | Dạ, em dịch tiếng Hàn ạ.
+C | Chị gửi em bài thử 300 chữ, em làm trong ba ngày. Đạt thì ký hợp đồng.
+R | Thù lao sao chị?
+C | 60 nghìn một trang, trả cuối tháng, không thu cọc gì hết.
+
+# normal message
+C | Quán trà sữa cần bạn trực fanpage buổi tối, 22 nghìn một giờ, trả lương theo tuần.
+R | Em làm online được không ạ?
+C | Được em, nhưng buổi đầu em tới quán để chị chỉ menu.
+R | Dạ địa chỉ ở đâu chị?
+C | 56 Nguyễn Thị Minh Khai, em ghé sau 3 giờ chiều nha.
+
+## viec_lam lao_dong_nuoc_ngoai train
+
+# scam call
+C gia_danh du_loi | Anh là Tài, công ty xuất khẩu lao động. Có đơn đi hái nho ở Úc, lương 70 triệu.
+R | Em không biết tiếng Anh.
+C | Không cần, có phiên dịch. Hai tuần là bay.
+R | Nhanh vậy anh? Chi phí nhiêu?
+C yeu_cau_tien khan_cap | Cọc 20 triệu giữ chỗ, tối nay chốt danh sách rồi.
+R | Em muốn lên công ty xem trước.
+C | Công ty đang sửa, em chuyển khoản rồi anh gửi hợp đồng qua Zalo.
+
+# scam message
+C du_loi | Tuyển nhân viên chăm sóc khách hàng làm ở biên giới, bao vé, lương 1.000 đô, ứng trước một tháng.
+R | Có hợp đồng không anh?
+C | Qua tới nơi ký. Có xe đón ở bến xe.
+R | Em xin phép gia đình đã.
+C co_lap khan_cap | Đừng nói, nhà em lo rồi cản. Xe chạy 9 giờ tối nay, đi thì nhắn anh.
+
+# normal call
+C gia_danh | Em gọi từ trung tâm dịch vụ việc làm tỉnh. Anh đăng ký tư vấn đi Nhật ngành xây dựng phải không ạ?
+R | Đúng rồi em.
+C | Dạ có buổi tư vấn sáng thứ bảy, công ty có giấy phép, anh nên đi cùng người nhà.
+R | Chi phí khoảng bao nhiêu?
+C | Có bảng phí niêm yết theo quy định, học xong đỗ phỏng vấn mới đóng, có biên lai.
+
+# normal message
+C | Anh Hoàng ơi, lớp tiếng Nhật N5 khai giảng ngày 10, học tối 2-4-6.
+R | Học phí nhiêu em?
+C yeu_cau_tien | Dạ 2 triệu 8 một khóa, anh đóng tại văn phòng lúc nhận lớp.
+R+ | Ok, anh đăng ký một chỗ, bữa đó anh đóng.
+
+## viec_lam phi_dao_tao train
+
+# scam call
+C gia_danh | Chúc mừng em đã đậu vị trí nhân viên văn phòng của tập đoàn Đại Phát.
+R | Dạ em cảm ơn chị, mà em chưa phỏng vấn mà?
+C du_loi | Hồ sơ em tốt nên tuyển thẳng, lương 15 triệu.
+R | Dạ khi nào em đi làm?
+C yeu_cau_tien | Thứ hai. Em đóng trước 1 triệu 8 tiền đồng phục và đào tạo.
+R | Trừ vào lương được không chị?
+C | Không em, ai cũng đóng vậy hết.
+
+# scam message
+C gia_danh yeu_cau_tien | Phòng tuyển dụng khách sạn Biển Ngọc: bạn đã qua vòng hồ sơ, đóng 350.000đ phí thi tuyển vào tài khoản bên dưới.
+R | Phí thi là sao ạ?
+C khan_cap | Phí khám sức khỏe và thẻ nhân viên. Đóng trước 12h trưa nay để xếp lịch, trễ là loại.
+
+# normal call
+C gia_danh | Chào Phương, chị bên nhân sự khách sạn Hải Yến. Em trúng tuyển lễ tân rồi nha.
+R | Dạ em cảm ơn chị!
+C | Thứ hai em lên ký hợp đồng, đem bản sao căn cước và sổ khám sức khỏe.
+R | Đồng phục có phải mua không chị?
+C | Không, khách sạn cấp hai bộ. Đào tạo một tuần có trả lương.
+
+# normal call
+C gia_danh | Em ở trung tâm lái xe Thành Công. Hồ sơ học bằng B của anh đủ rồi ạ.
+R | Vậy khi nào học?
+C yeu_cau_tien | Khóa ngày 12. Anh đóng đợt một 4 triệu tại trung tâm, có phiếu thu.
+R+ | Ừ, anh coi bảng giá rồi, mai anh ghé đóng.
+C | Dạ anh nhớ mang theo hai tấm hình thẻ.
+
+## viec_lam kho_hang train
+
+# scam call
+C du_loi | Bạn ơi kho hàng cần người gấp đôi hộp quà, làm ở nhà, một hộp 5 nghìn.
+R | Một ngày gấp được nhiều không?
+C | Nhanh tay thì hai trăm hộp, tính ra một triệu.
+R | Vật liệu lấy ở đâu?
+C yeu_cau_tien | Bên mình ship tới, bạn cọc 600 nghìn tiền vật liệu nha.
+R | Cọc xong khi nào giao?
+C | Mai giao liền, bạn chuyển khoản rồi gửi mình địa chỉ.
+
+# scam message
+C gia_danh cai_ung_dung | Kho Toàn Cầu tuyển 20 bạn đóng gói ca đêm. Điền đơn tại khotoancau-tuyendung.example.
+R | Mình điền rồi, sao có mục số thẻ ngân hàng?
+C yeu_cau_thong_tin otp | Để trả lương đó bạn. Bạn điền luôn mã xác nhận gửi về điện thoại nhé.
+
+# normal call
+C gia_danh | Em bên kho Bốn Phương. Anh nộp đơn làm bốc xếp ca đêm đúng không?
+R | Đúng em, còn tuyển không?
+C | Còn anh, 280 nghìn một ca, bao cơm. Tối nay anh tới làm thử được không?
+R | Được, mấy giờ?
+C | Chín giờ rưỡi, anh mang giày bít mũi.
+
+# normal message
+C | Kho mình cần 5 bạn kiểm hàng cuối tuần, 250 nghìn một ngày, trả ngay cuối ca.
+R | Làm mấy tiếng vậy chị?
+C | Tám tiếng, nghỉ trưa một tiếng. Em đăng ký thì nhắn tên với năm sinh cho chị.
+R | Em tên Quân, sinh 2005.
+C | Ok Quân, 7 giờ sáng thứ bảy có mặt nha.
+
+## viec_lam nguoi_mau_nhi test
+
+# scam call
+C gia_danh | Em ở công ty thời trang trẻ em. Bé nhà chị dễ thương quá, bên em muốn mời làm mẫu ảnh.
+R | Sao em biết con chị?
+C du_loi | Em thấy hình trên Facebook. Bé chụp một buổi được 3 triệu.
+R | Bé mới bốn tuổi, có mệt không?
+C cai_ung_dung | Chụp nhẹ nhàng thôi chị. Chị vào nhóm theo link em gửi làm bài thử thách cho bé.
+R | Thử thách là làm gì?
+C yeu_cau_tien | Chị mua đơn đồ của hãng 700 nghìn cho bé có điểm, xong hãng hoàn lại kèm quà.
+
+# scam message
+C du_loi | Tuyển mẫu nhí 2-10 tuổi, cát-xê 5 triệu mỗi show, không cần kinh nghiệm.
+R | Bé nhà mình 6 tuổi được không?
+C | Được ạ, bé nào cũng được.
+R | Đăng ký ở đâu bạn?
+C yeu_cau_tien khan_cap | Ba mẹ đóng 1 triệu 5 phí hồ sơ ảnh, còn hai suất cuối cho show chủ nhật này.
+
+# normal call
+C gia_danh | Chào chị, em ở studio Nắng. Chị đăng ký chụp ảnh sinh nhật cho bé phải không ạ?
+R | Phải em, chủ nhật này.
+C yeu_cau_tien | Dạ gói 900 nghìn, chị đặt cọc 200 nghìn hoặc tới chụp rồi trả cũng được.
+R+ | Chị trả lúc tới chụp luôn, gói đó chị chọn rồi.
+C | Vậy 9 giờ sáng nha chị, mang theo hai bộ đồ cho bé.
+
+# normal message
+C gia_danh | Chào phụ huynh, cô Thảo đội văn nghệ trường mầm non. Bé Na được chọn múa hội xuân ạ.
+R | Vui quá, bé cần chuẩn bị gì cô?
+C | Trường có đồ múa rồi. Bé tập chiều thứ ba, thứ năm, chị đón trễ 30 phút.
+R | Dạ được cô.
+
+## vay vay_nhanh train
+
+# scam call
+C du_loi | Alo, anh cần vốn không, bên em cho vay 200 triệu chỉ cần căn cước.
+R | Anh đang cần 50 triệu.
+C yeu_cau_thong_tin | Dạ được, anh gửi hình căn cước hai mặt cho em lên hồ sơ.
+R | Ok, anh gửi rồi đó.
+C yeu_cau_tien | Duyệt rồi anh. Anh nhập sai một số tài khoản nên bị treo, đóng 5 triệu mở lại.
+R | Anh nhập đúng mà.
+C de_doa | Không đóng thì anh vẫn mang nợ 50 triệu trên hệ thống đó.
+
+# scam message
+C du_loi cai_ung_dung | Vay tiền trong 5 phút, lãi 0% kỳ đầu, tải ứng dụng tại tienngay-vay.example.
+R | Mình bị nợ xấu có vay được không?
+C yeu_cau_thong_tin | Được hết bạn, chỉ cần ảnh căn cước và danh bạ điện thoại.
+
+# normal call
+C gia_danh | Em là Trang, quỹ tín dụng nhân dân phường. Cô có hỏi vay 30 triệu sửa nhà đúng không ạ?
+R | Đúng rồi con, lãi sao?
+C | Dạ 0,9% một tháng, trả góp hai năm. Cô đem sổ hộ khẩu cũ với căn cước ra quỹ.
+R | Bao lâu có tiền?
+C | Khoảng năm ngày cô, bên con phải xuống xem nhà.
+
+# normal message
+C gia_danh | [Ngân hàng Sông Xanh] Hồ sơ vay mua nhà của quý khách đã được tiếp nhận. Nhân viên sẽ liên hệ trong 3 ngày làm việc, không thu phí trước giải ngân.
+R | Cần bổ sung gì thêm không?
+C | Dạ chưa ạ, thẩm định xong em gọi anh.
+
+## vay xoa_no_xau train
+
+# scam call
+C gia_danh du_loi | Em bên trung tâm tín dụng quốc gia. Bên em đang hỗ trợ xóa nợ xấu cho khách.
+R | Xóa được thật hả em?
+C | Dạ xóa trên hệ thống luôn, tuần sau anh vay ngân hàng bình thường.
+R | Giá sao?
+C yeu_cau_tien | 3 triệu, anh cọc trước một nửa.
+R | Có giấy tờ gì không?
+C co_lap | Cái này nội bộ, anh đừng hỏi ngân hàng, họ biết là em bị kỷ luật.
+
+# scam message
+C yeu_cau_tien | Nhận xóa nợ nhóm 5, làm trong 24 giờ, phí 2 triệu, cọc 500 nghìn.
+R | Có chắc không shop?
+C du_loi khan_cap | Bao thành công, không được hoàn gấp đôi. Hôm nay còn nhận 2 hồ sơ thôi.
+
+# normal call
+C gia_danh | Chào anh, em ở ngân hàng An Phát. Khoản nợ quá hạn của anh tất toán xong rồi ạ.
+R | Vậy lịch sử nợ xấu xóa chưa em?
+C | Dạ thông tin nợ xấu lưu năm năm theo quy định, không ai xóa sớm được đâu anh.
+R | Trên mạng có người nhận xóa mà.
+C | Anh đừng tin, họ lấy tiền rồi chặn số đó ạ.
+
+# normal call
+C gia_danh yeu_cau_tien | Em ở công ty tài chính Phú An, khoản góp xe của chị trễ hai ngày, 1 triệu 420 nghìn ạ.
+R+ | Ừ xe của chị, tuần này chị kẹt quá.
+C | Dạ chị đóng trước thứ sáu thì chưa tính phí phạt.
+R | Đóng ở cửa hàng điện thoại được không em?
+C | Được chị, chị đọc số hợp đồng cho thu ngân.
+
+## vay dao_han train
+
+# scam call
+C gia_danh | Tôi là cán bộ tín dụng ngân hàng An Phát. Khoản vay của chị sắp đáo hạn, chị có tiền chưa?
+R | Chưa, tôi đang xoay.
+C du_loi | Tôi có nguồn cho chị mượn đáo hạn, không lấy lãi, xong vay lại lãi thấp hơn.
+R | Tốt vậy, thủ tục thế nào anh?
+C yeu_cau_tien khan_cap | Chị chuyển trước 10 triệu làm tin, trong hôm nay tôi rót tiền.
+R | Để tôi lên ngân hàng gặp anh.
+C | Tôi đi thị trường suốt, chị chuyển là được.
+
+# scam call
+C gia_danh de_doa | Bên thu hồi nợ đây. Ông không trả 12 triệu hôm nay thì tôi cho người tới nhà.
+R | Tôi có vay ai đâu.
+C yeu_cau_tien | Cháu ông vay, ghi số ông. Ông trả thay nó, chuyển khoản vào số tôi nhắn.
+R | Nó vay thì gọi nó.
+C de_doa | Gọi không được mới gọi ông. Ông không trả tôi dán hình cả nhà ông khắp xóm.
+
+# normal call
+C gia_danh | Chào chị, em Đức ngân hàng An Phát. Khoản vay của chị đáo hạn ngày 28 tháng sau ạ.
+R | Ừ chị nhớ, chị tính trả một nửa thôi.
+C | Vậy chị ra quầy trước hạn mười ngày làm đơn gia hạn.
+R | Cần giấy tờ gì em?
+C | Căn cước với hợp đồng cũ. Bên em không thu tiền mặt ngoài quầy chị nhé.
+
+# normal message
+C gia_danh yeu_cau_tien | [An Phát] Khoản vay HD0921 đến hạn 28/01, số tiền 25.400.000đ. Hệ thống tự thu từ tài khoản thanh toán.
+R+ | Đúng khoản của mình, để mình chuyển tiền vào sẵn.
+
+## vay the_tra_gop train
+
+# scam call
+C gia_danh | Em bên điện máy Hoàng Gia. Chị còn dư một khoản bảo hiểm 1 triệu 9 được nhận lại.
+R | Bảo hiểm gì em, chị trả xong lâu rồi.
+C | Dạ lúc mua máy lạnh chị có mua kèm.
+R | Ok em, vậy trả lại chị sao?
+C yeu_cau_thong_tin otp | Chị đọc số căn cước với mã OTP em gửi để em làm lệnh chi.
+
+# scam message
+C du_loi yeu_cau_tien | Mua điện thoại trả góp 0đ, duyệt mọi hồ sơ. Đóng trước 500.000đ giữ máy.
+R | Máy còn không shop?
+C khan_cap | Còn 1 máy duy nhất, bạn chuyển cọc liền mình giữ cho.
+R | Shop ở đâu mình qua xem?
+C | Bên mình chỉ bán online, bạn nhắn Zalo hoặc Facebook là giao tận nhà.
+
+# normal call
+C gia_danh | Em ở điện máy Hoàng Gia. Hồ sơ trả góp tủ lạnh của anh duyệt rồi ạ.
+R | Vậy khi nào giao?
+C yeu_cau_tien | Chiều mai giao, anh trả trước 2 triệu cho nhân viên khi nhận tủ.
+R+ | Đúng như lúc ký hợp đồng ha, được em.
+C | Dạ, anh kiểm tra máy rồi mới trả tiền.
+
+# normal call
+C gia_danh | Chị ơi em bên điện máy Hoàng Gia, máy giặt của chị tới lịch bảo dưỡng miễn phí.
+R | Ủa có vụ đó hả?
+C | Dạ trong hai năm đầu, mỗi năm một lần.
+R | Vậy thứ bảy em qua nha.
+C | Dạ 9 giờ sáng thợ tới, không thu tiền chị ạ.
+
+## vay giai_ngan_treo val
+
+# scam message
+C gia_danh | Tài chính Nhanh Gọn thông báo: khoản vay 40 triệu của bạn đã được duyệt.
+R | Khi nào tiền về vậy?
+C yeu_cau_tien | Bạn cần mua bảo hiểm khoản vay 2 triệu trước.
+R | Mua xong rồi đó.
+C yeu_cau_tien de_doa | Điểm tín dụng của bạn thấp, nộp thêm 4 triệu để giải ngân. Dừng lại thì mất cả 2 triệu đã đóng.
+
+# scam call
+C gia_danh | Em phòng giải ngân đây, tài khoản nhận tiền của anh bị lỗi rồi.
+R | Lỗi gì em?
+C de_doa | Anh ghi sai tên, hệ thống nghi lừa đảo. Không xử lý là anh bị đưa vào danh sách đen.
+R | Giờ sửa sao?
+C yeu_cau_tien khan_cap | Anh nạp 10% khoản vay để xác minh, nạp trong một tiếng nhé.
+R | Anh không có tiền mới đi vay chứ.
+C | Anh mượn tạm ai đó, giải ngân xong trả lại liền mà.
+
+# normal call
+C gia_danh | Em ngân hàng Sông Xanh báo anh khoản vay 40 triệu giải ngân rồi, anh xem tài khoản giúp em.
+R | Thấy rồi em, đủ 40 triệu.
+C | Kỳ trả đầu là ngày 15 tháng sau, trừ tự động.
+R | Trả trước hạn có mất phí không?
+C | Năm đầu 2% trên số trả trước anh ạ, có ghi ở điều 6 hợp đồng.
+
+# normal call
+C gia_danh | Chào chị, em bên Sông Xanh. Hồ sơ vay của chị chưa giải ngân được vì thiếu chữ ký của chồng chị.
+R | Ảnh đi biển, cuối tháng mới về.
+C | Dạ không sao, hồ sơ giữ được 60 ngày.
+R | Lãi có tăng không em?
+C | Lãi giữ theo ngày duyệt chị nha. Khi nào anh về thì ra quầy ký.
+
+## chuyen_nham chuyen_du train
+
+# scam message
+C | Bạn ơi mình chuyển tiền hàng dư cho bạn rồi, 2 triệu mà lộn thành 20 triệu.
+R | Mình chưa thấy tiền về.
+C khan_cap yeu_cau_tien | Bill đây nè bạn. Cuối tuần nên ngân hàng về chậm, bạn chuyển trả mình 18 triệu liền giúp mình. Mình đang cần tiền nhập hàng, chuyển vào số này nha.
+R | Đợi tiền về mình mới trả được.
+C de_doa | Bạn không trả mình đăng bài bóc phốt bạn giật tiền.
+
+# scam call
+C yeu_cau_tien | Chị bán cua phải không? Em chuyển lộn 5 triệu thay vì 500 nghìn, chị trả lại em với.
+R | Để chị coi máy đã.
+C cai_ung_dung | Chị bấm vào tin nhắn em gửi là thấy, đăng nhập ngân hàng Sông Xanh trong đó xem cho lẹ.
+R | Chị có ứng dụng ngân hàng, mắc gì bấm link.
+C khan_cap | Bấm link nó nhanh hơn, chị làm liền giúp em.
+
+# normal message
+C yeu_cau_tien | Chị ơi em chuyển dư 100 nghìn tiền rau, chị trừ lại lần sau hoặc trả em cũng được.
+R+ | Ừ chị thấy dư thật. Để chị trả luôn.
+C | Dạ không gấp đâu chị, cuối tuần em qua lấy rau rồi tính.
+
+# normal call
+C | Anh ơi em bên quán cơm, nãy anh trả 350 mà hóa đơn có 250 thôi.
+R | Vậy hả, anh bấm nhầm.
+C | Em chuyển lại anh 100 nghìn vào đúng tài khoản vừa rồi nha.
+R | Cảm ơn em, quán làm ăn đàng hoàng ghê.
+C | Dạ, anh kiểm tra giúp em nhận được chưa.
+
+## chuyen_nham nham_so_tai_khoan train
+
+# scam call
+C yeu_cau_tien | Em chào anh, em lỡ chuyển 30 triệu vào tài khoản anh. Anh làm ơn gửi lại em.
+R | Có thật, sáng nay có 30 triệu lạ.
+C khan_cap | Dạ mẹ em chờ tiền nhập viện, anh chuyển ngay giúp em qua số của mẹ em.
+R | Ngân hàng dặn không được tự chuyển trả.
+C de_doa | Anh giữ là chiếm đoạt đó. Em có luật sư, em kiện anh.
+R | Vậy mình ra công an làm việc.
+
+# scam message
+C gia_danh yeu_cau_tien | [An Phát] Giao dịch nhầm 6.000.000đ vào tài khoản của bạn cần hoàn trả vào số tài khoản trung gian 8890xxx.
+R | Mình không thấy khoản nào.
+C de_doa khan_cap | Khoản này đang treo. Không hoàn trong 2 giờ, tài khoản của bạn bị phong tỏa.
+
+# normal call
+C | Chào chị, tôi chuyển nhầm 3 triệu vào tài khoản chị, tôi có báo ngân hàng rồi.
+R | Tôi thấy rồi, ngân hàng cũng mới gọi.
+C | Dạ vậy nhờ chị khi nào rảnh ra chi nhánh ký giấy hoàn giúp tôi.
+R | Sáng thứ hai tôi ra.
+C | Tôi cảm ơn chị nhiều, tôi cũng ra đó gặp chị.
+
+# normal message
+C gia_danh | [Sông Xanh] Yêu cầu tra soát giao dịch chuyển nhầm 1.200.000đ của quý khách đã được ghi nhận. Kết quả trong 5-7 ngày làm việc.
+R | Người ta không chịu trả thì sao?
+C | Dạ ngân hàng không tự trừ tiền của người nhận được, khi đó quý khách trình báo công an ạ.
+
+## chuyen_nham bi_vay_ep train
+
+# scam call
+C gia_danh | Công ty tài chính Đông Đô đây. Chị vay 10 triệu ngày mùng 2, giờ tới hạn trả.
+R | Tiền đó tự nhiên chuyển vào, tôi tưởng ai chuyển nhầm.
+C yeu_cau_tien de_doa | Không có nhầm. Chị trả 16 triệu cả lãi, không thì tôi gọi hết danh bạ của chị.
+R | Tôi trả lại đúng 10 triệu thôi.
+C khan_cap | Trả đủ trước 6 giờ tối, thiếu một đồng cũng không được.
+
+# scam message
+C yeu_cau_tien | Bạn nhận 5 triệu của mình rồi thì trả đi, cả lãi là 7 triệu.
+R | Bạn là ai, sao lại có lãi?
+C gia_danh | Mình bên app Vay Liền. Bạn bấm đồng ý lúc cài app rồi.
+R | Mình không cài app nào hết.
+C de_doa | Có ảnh căn cước của bạn đây. Không trả mình gửi cho cả công ty bạn xem.
+
+# normal call
+C gia_danh | Chào chị, em ở ngân hàng Sông Xanh. Em gọi về khoản 10 triệu lạ chị báo hôm qua.
+R | Ừ em, chị sợ bị gài vay quá.
+C | Dạ bên em đang tra người gửi. Chị để nguyên tiền đó, đừng tiêu, đừng chuyển cho ai.
+R | Họ gọi đòi thì sao?
+C | Chị nói đã báo ngân hàng, đừng bấm link họ gửi, họ dọa thì chị trình công an.
+
+# normal message
+C | Chị Thủy ơi, em chuyển chị 5 triệu tiền hụi rồi đó.
+R | Ủa sớm vậy, mai mới tới kỳ mà.
+C | Em chuyển trước cho khỏi quên. Chị khỏi trả lại nha, tính kỳ này luôn.
+R | Ok, chị ghi sổ rồi.
+
+## chuyen_nham coc_thua val
+
+# scam message
+C | Em ơi anh thuê phòng trọ của em, anh cọc 1 triệu mà lỡ gõ dư số 0.
+R | Để em xem, sao em chưa nhận được ạ?
+C yeu_cau_tien | Anh chuyển từ nước ngoài nên một ngày mới về. Em gửi lại anh 9 triệu trước nha.
+R | Em chưa có tiền sao gửi anh.
+C khan_cap | Em mượn đỡ đi, anh đang ở sân bay cần tiền liền.
+
+# scam call
+C gia_danh | Em ở dịch vụ chuyển tiền quốc tế. Có người gửi anh 1.200 đô tiền cọc nhà.
+R | Đúng, có khách Tây hỏi thuê nhà tôi.
+C cai_ung_dung yeu_cau_thong_tin otp | Khách gửi dư nên lệnh bị treo. Anh vào link em gửi, nhập số thẻ và mã OTP để nhận.
+R | Nhận tiền mà phải nhập thẻ à?
+C de_doa | Dạ. Không nhận thì khách khiếu nại, anh bị khóa tài khoản đó.
+
+# normal message
+C yeu_cau_tien | Anh chủ nhà ơi, em cọc 2 triệu mà anh ghi biên nhận 1 triệu rưỡi. Anh coi lại giúp em, có gì anh trả lại 500.
+R+ | Ừ anh ghi nhầm, em chuyển đúng 2 triệu. Anh sửa giấy lại.
+C | Dạ sửa giấy là được, khỏi trả tiền đâu anh.
+
+# normal call
+C gia_danh | Chào chị, em ở văn phòng nhà đất Minh Long. Người thuê hủy hợp đồng nên chị phải trả lại cọc.
+R | Hợp đồng ghi hủy là mất cọc mà em.
+C | Dạ điều 4 ghi báo trước 30 ngày thì được trả một nửa, họ có báo trước.
+R | Để chị đọc lại rồi mai qua văn phòng.
+C | Vâng, chị đem hợp đồng theo, ba bên mình ngồi lại.
+
+## chuyen_nham shop_hoan_tien test
+
+# scam call
+C gia_danh | Em bên shop giày, nhân viên em trừ nhầm chị hai lần tiền, 780 nghìn.
+R | Vậy hả, để chị xem sao kê.
+C cai_ung_dung khan_cap | Chị khỏi xem, em gửi mã QR, chị quét là tiền tự về. Em sắp hết ca, chị quét liền nhé.
+R | Quét ra màn hình chuyển tiền đi mà.
+C | Chị nhập số 780 rồi bấm xác nhận, nó hiểu là hoàn lại.
+
+# scam message
+C yeu_cau_tien | Shop ơi mình chuyển khoản mua áo dư 900 nghìn, shop chuyển lại giúp.
+R | Bạn gửi bill mình xem.
+C | Mình gửi rồi đó, giao dịch lúc 9h12.
+R | Bên mình không thấy tiền vào.
+C de_doa | Shop ăn chặn hả? Mình báo cáo sập trang của shop luôn đó.
+
+# normal call
+C gia_danh | Em ở nhà thuốc An Tâm, sáng nay quẹt thẻ của chị bị hai lần ạ.
+R | Chị thấy trừ hai lần thật.
+C | Em gửi yêu cầu hủy một giao dịch rồi, ba ngày nữa ngân hàng trả về thẻ.
+R | Chị có cần qua không?
+C | Chị giữ hai tờ biên lai thôi, sau ba ngày chưa thấy thì gọi em.
+
+# normal message
+C | Bạn ơi shop hết size 39 rồi, shop hoàn lại bạn 420 nghìn nha. Cho shop xin số tài khoản.
+R | Số 0711xxx, ngân hàng An Phát nha shop.
+C | Shop chuyển rồi, bạn xem giúp shop.
+R | Mình nhận được rồi, cảm ơn shop.
+
+## ve_tour ve_xe_tet train
+
+# scam message
+C du_loi | Pass 4 vé tàu Tết Sài Gòn - Vinh giá gốc, 700 nghìn một vé.
+R | Ok, mình lấy cả bốn, còn không bạn?
+C yeu_cau_tien khan_cap | Còn, mà ba người đang hỏi. Bạn chuyển đủ 2 triệu 8 liền thì mình giữ.
+R | Cho mình xem vé trước được không?
+C | Vé điện tử, chuyển xong mình gửi mã. Mình có bán lừa ai bao giờ.
+
+# scam call
+C gia_danh | Em ở phòng vé xe Tết. Vé anh đặt bị hệ thống hủy do trùng chỗ.
+R | Trời, vậy tôi về quê sao?
+C yeu_cau_tien khan_cap | Còn đúng hai giường xe tăng cường, anh bù thêm 600 nghìn chuyển liền em giữ.
+R | Vé cũ tôi trả tiền rồi mà.
+C | Vé cũ hoàn sau Tết anh.
+
+# normal call
+C gia_danh | Nhà xe Phương Nam đây ạ. Chuyến 28 Tết của chị dời từ 7 giờ sang 8 giờ tối.
+R | Có đổi chỗ không em?
+C | Dạ vẫn giường B5, B6. Chị ra bến trước 30 phút.
+R | Ok em.
+C | Chị không đi được giờ đó thì ra quầy đổi vé, không mất phí.
+
+# normal message
+C yeu_cau_tien | Bạn ơi mình bận nên nhượng lại vé tàu 27 Tết, đúng giá in 812 nghìn. Ra ga làm thủ tục đổi tên rồi trả tiền mình.
+R+ | Mình lấy, sáng mai 9 giờ ra ga nha.
+C | Ok, bạn mang căn cước để ga in lại vé.
+
+## ve_tour khach_san train
+
+# scam message
+C du_loi | Villa biển Nha Trang 3 phòng ngủ, giá Tết chỉ 1 triệu 2 một đêm, có hồ bơi.
+R | Rẻ thế, còn trống mùng 2 không?
+C | Còn đúng căn cuối bạn ơi.
+R | Cho mình xem video thực tế với.
+C yeu_cau_tien khan_cap | Hình trên trang đó. Bạn cọc 50% ngay chứ mình không giữ được lâu.
+
+# scam call
+C gia_danh | Lễ tân khách sạn Sóng Biếc xin nghe. Đặt phòng của chị trên mạng bị lỗi thanh toán.
+R | Chị trả tiền rồi mà.
+C cai_ung_dung yeu_cau_thong_tin | Dạ tiền chưa vào. Chị mở link em gửi nhập lại số thẻ.
+R | Trả hai lần à?
+C khan_cap | Lần đầu sẽ tự hoàn. Chị nhập trong 10 phút, không là phòng nhả cho khách khác.
+
+# normal call
+C gia_danh | Em gọi từ khách sạn Sóng Biếc xác nhận phòng đôi hai đêm từ ngày 12 của anh ạ.
+R | Đúng rồi, có ăn sáng không em?
+C | Dạ có. Anh tới sớm thì gửi hành lý ở sảnh, 2 giờ chiều nhận phòng.
+R | Thanh toán lúc nào?
+C | Lúc trả phòng anh, tiền mặt hay thẻ đều được.
+
+# normal message
+C gia_danh | Homestay Lá đây bạn, bạn đặt phòng áp mái tối thứ bảy đúng không?
+R+ | Đúng rồi ạ, em đi hai người.
+C yeu_cau_tien | Bạn cọc giúp mình 200 nghìn giữ phòng nha, hủy trước 3 ngày mình trả lại.
+R | Dạ em chuyển rồi.
+C | Mình nhận được rồi, hẹn bạn cuối tuần.
+
+## ve_tour visa train
+
+# scam call
+C gia_danh du_loi | Bên em làm visa Hàn bao đậu, không cần chứng minh tài chính.
+R | Chị rớt một lần rồi, làm được không?
+C | Rớt mấy lần cũng được, bên em có người trong đại sứ quán.
+R | Phí sao em?
+C yeu_cau_tien | 25 triệu, chị cọc 10 triệu trước.
+R | Rớt có trả tiền không?
+C co_lap | Chị yên tâm. Mà chị đừng kể ai nha, suất này em lo riêng.
+
+# scam message
+C gia_danh cai_ung_dung | [Du lịch Sao Việt] Hồ sơ visa của bạn thiếu lệ phí. Bổ sung tại visa-lephi.example.
+R | Mình nộp đủ hôm nộp hồ sơ rồi mà.
+C yeu_cau_tien de_doa khan_cap | Phí mới 690.000đ. Không đóng trong hôm nay hồ sơ bị hủy và cấm nộp lại 1 năm.
+
+# normal call
+C gia_danh | Chào chị, em bên du lịch Sao Việt. Hồ sơ visa Nhật của chị thiếu xác nhận số dư.
+R | Số dư bao nhiêu là đủ em?
+C | Khoảng 100 triệu chị, ngân hàng in giấy cho chị.
+R | Có chắc đậu không?
+C | Em không hứa trước được, đại sứ quán quyết định ạ.
+
+# normal message
+C gia_danh yeu_cau_tien | Du lịch Sao Việt gửi chị báo giá: phí visa 1.150.000đ, phí dịch vụ 400.000đ, thu tại văn phòng, có hóa đơn.
+R+ | Ok em, chiều chị ghé nộp hồ sơ với đóng luôn.
+C | Dạ chị nhớ ảnh nền trắng 4,5 x 4,5 nha.
+
+## ve_tour combo_du_lich val
+
+# scam call
+C gia_danh du_loi | Em ở công ty nghỉ dưỡng Trăng Vàng. Anh chị được tặng voucher 3 ngày ở Phú Quốc.
+R | Tặng thật hay phải mua gì?
+C | Tặng thật, anh chị chỉ tới nghe giới thiệu một tiếng.
+R | Rồi sao nữa?
+C yeu_cau_tien khan_cap | Anh chuyển 990 nghìn giữ voucher, hết hôm nay là em phải trả lại công ty.
+R | Tặng mà bắt chuyển tiền hả em?
+C | Phí giữ chỗ thôi anh, tới nơi trừ vào tiền ăn.
+
+# scam message
+C du_loi cai_ung_dung | Combo Đà Nẵng 4N3Đ chỉ 1.499.000đ gồm vé bay, đặt tại sieudeal-tour.example.
+R | Có xuất hóa đơn không ạ?
+C yeu_cau_tien | Có ạ, bạn thanh toán 100% qua tài khoản cá nhân của giám đốc nhé.
+R | Sao lại tài khoản cá nhân?
+C | Công ty đang đổi tài khoản, nhiều khách chuyển vậy rồi bạn.
+
+# normal call
+C gia_danh | Em Thảo, du lịch Sao Việt. Combo Đà Nẵng 4 ngày của anh đủ người khởi hành rồi.
+R | Tốt quá, bay hãng nào em?
+C | Dạ hãng Cánh Chim, 6 giờ 40 sáng ngày 14.
+R | Anh còn thiếu bao nhiêu?
+C yeu_cau_tien | Dạ còn 3 triệu 6, anh đóng ở văn phòng hoặc tài khoản công ty ghi trên hợp đồng.
+R+ | Đúng số đó, mai anh đóng.
+
+# normal message
+C gia_danh cai_ung_dung | Tour lễ 30/4 của Sao Việt mở bán, giá từ 3.890.000đ, lịch trình ở saoviet-tour.example.
+R | Trẻ em tính sao em?
+C | Dưới 5 tuổi miễn phí, 5 đến 10 tuổi 70% giá chị nha.
+R | Để chị bàn với ông xã.
+C | Dạ chị cứ thong thả, còn nhiều chỗ lắm ạ.
+
+## ve_tour ve_ca_nhac test
+
+# scam message
+C du_loi | Mình dư 2 vé concert khu gần sân khấu, để lại rẻ hơn giá gốc 30%.
+R | Vé gốc nhiêu vậy bạn?
+C | Gốc 3 triệu, mình để 2 triệu 1.
+R | Gặp trực tiếp được không?
+C yeu_cau_tien | Mình ở Hà Nội. Bạn chuyển trước, mình gửi vé qua email.
+R | Mình sợ lừa lắm.
+C gia_danh khan_cap | Mình là nhân viên ban tổ chức nè. Quyết nhanh nha, có người hỏi rồi.
+
+# scam message
+C gia_danh cai_ung_dung | [Ban tổ chức] Vé của bạn chưa xác nhận chỗ ngồi. Xác nhận tại xacnhan-ve.example.
+R | Mình thấy trong email có chỗ rồi mà.
+C otp yeu_cau_thong_tin de_doa | Hệ thống đổi sơ đồ. Bạn nhập số thẻ và mã OTP, không xác nhận thì vé bị vô hiệu.
+
+# normal message
+C gia_danh cai_ung_dung | [Ban tổ chức] Đêm nhạc dời sang nhà thi đấu do mưa. Vé cũ vẫn dùng được, bản đồ tại demnhac.example.
+R | Mình muốn hoàn vé được không?
+C | Được bạn, bạn gửi yêu cầu ngay trong tài khoản đã mua vé, tiền về sau 7 ngày.
+
+# normal call
+C | Chị ơi em thấy chị đăng nhượng vé nhạc kịch, còn không ạ?
+R | Còn hai vé, chị để đúng giá 600 nghìn.
+C | Dạ mình gặp ở cổng nhà hát, em xem vé rồi đưa tiền mặt nha.
+R | Được, 7 giờ tối thứ sáu.
+C | Dạ em mặc áo khoác vàng, tới em gọi.

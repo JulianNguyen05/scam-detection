@@ -54,7 +54,7 @@
   <p id="intro"></p>
   <ul>
     <li>Đọc bản hướng dẫn gán nhãn trước khi bắt đầu.</li>
-    <li>Làm một mình, không trao đổi với người gán còn lại.</li>
+    <li id="alone">Làm một mình, không trao đổi với người gán còn lại.</li>
     <li>Bài làm tự lưu trên trình duyệt này. Làm xong thì bấm “Tải kết quả” và gửi lại tệp.</li>
   </ul>
   <form id="startForm">
@@ -100,6 +100,7 @@ const TACTIC_KEYS = ["Digit1","Digit2","Digit3","Digit4","Digit5","Digit6","Digi
 const RISK_KEYS = ["KeyQ","KeyW","KeyE","KeyR"];
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const REVIEW = D.conversations.some(c => c.turns.some(t => t.draft));
 const names = Object.fromEntries(D.tactics.map(t => [t.id, t.name]));
 
 let annotator = "", conv = 0, turn = 0, answers = {};
@@ -149,7 +150,8 @@ function render() {
     $("nextConv").focus();
     return;
   }
-  const a = saved(c)[turn];
+  const draft = c.turns[turn].draft;
+  const a = saved(c)[turn] || (draft && { ...draft, unsure: false, note: "" });
   for (const i of $("panel").querySelectorAll("[name=tactic]")) i.checked = !!a && !a.unsure && a.tactics.includes(i.value);
   for (const i of $("panel").querySelectorAll("[name=risk]")) i.checked = !!a && !a.unsure && a.risk === +i.value;
   $("unsure").checked = !!a && a.unsure;
@@ -181,7 +183,9 @@ function sync() {
 
 D.tactics.forEach((t, i) => $("tactics").append(option("checkbox", "tactic", t.id, i + 1, t.name, t.yes, t.no)));
 RISKS.forEach(([title, text], i) => $("risks").append(option("radio", "risk", i, "QWER"[i], `${i} · ${title}`, text)));
-$("intro").textContent = `Bộ ${D.set}: ${D.conversations.length} hội thoại. Mỗi lần chỉ hiện một lượt nói để bạn không biết trước diễn biến.`;
+$("intro").textContent = `Bộ ${D.set}: ${D.conversations.length} hội thoại. Mỗi lần chỉ hiện một lượt nói để bạn không biết trước diễn biến.`
+  + (REVIEW ? " Nhãn nháp do AI gán đã được chọn sẵn: đọc kỹ từng lượt, đúng thì bấm Enter, sai thì sửa." : "");
+if (REVIEW) $("alone").textContent = "Tự quyết định theo hướng dẫn, đừng tin nhãn nháp mặc định là đúng.";
 
 $("startForm").onsubmit = e => {
   e.preventDefault();

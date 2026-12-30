@@ -77,3 +77,11 @@ Script kiểm tra lược đồ, rò rỉ giữa các tập và nguồn chỉ c�
 - Che tên, số điện thoại, số tài khoản, CCCD thật bằng dữ liệu giả cùng dạng, không dùng `[PHONE]` chỉ ở một lớp vì sẽ thành dấu vết.
 - Chỉ sinh kịch bản đủ để nhận diện; không dùng tên người thật.
 - Ghi thống kê theo ngôn ngữ × lớp × nguồn × tập để đưa vào báo cáo.
+
+## Dữ liệu tự soạn
+
+- `annotation/pilot-v1.txt` (50 hội thoại, chỉ train) và `annotation/vi-dot-1.txt` (200: train 140, val 28, test 32). Đợt mới là một tệp `vi-dot-N.txt` riêng.
+- Mỗi tình huống `## kịch_bản tình_huống tập` có 2 lừa đảo và 2 bình thường, nằm trọn trong một tập. Tên tổ chức giả phải xuất hiện ở cả hai lớp.
+- Tệp nguồn chỉ ghi thủ đoạn; `RiskRule` trong `scam.data.annotation` tính mức nguy cơ. `R+` là người nghe xác nhận đúng việc của mình, `otp` là đòi OTP, mật khẩu, PIN, CVV.
+- `python -m scam.data.annotation annotation/vi-dot-1.txt --review` tạo trang duyệt val/test; `python -m scam.data.build <các nguồn> --review <json>` tạo `vi-v1.jsonl`. Lệnh từ chối val/test chưa có người duyệt.
+- Người soạn và người gán nháp là AI. Báo cáo phải ghi rõ, và cần thêm hội thoại thật để kiểm tra ngoài miền.
