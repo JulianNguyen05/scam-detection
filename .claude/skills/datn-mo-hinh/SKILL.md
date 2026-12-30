@@ -10,11 +10,11 @@ description: >-
 
 ## Kiến trúc
 
-1. **Encoder** biến mỗi lượt nói (kèm vai) thành vector: `jhu-clsp/mmBERT-base` hoặc `FacebookAI/xlm-roberta-base`.
+1. **Encoder** biến mỗi lượt nói (không kèm vai, vì ASR không cung cấp) thành vector: `jhu-clsp/mmBERT-base` hoặc `FacebookAI/xlm-roberta-base`.
 2. **GRU một chiều** chạy trên chuỗi vector. Không dùng BiGRU: nó nhìn thấy lượt nói tương lai nên kết quả "cảnh báo sớm" sẽ sai.
 3. **Hai đầu ra tại mỗi lượt**: thủ đoạn (đa nhãn, `BCEWithLogitsLoss`) và mức nguy cơ 0–3 (cross-entropy; nếu dư thời gian thì thử loss thứ bậc).
 
-Huấn luyện hai giai đoạn cho vừa GPU miễn phí: fine-tune encoder ở mức lượt nói, sau đó đóng băng, lưu embedding và huấn luyện GRU. Fine-tune chung là thí nghiệm mở rộng. Embedding cho val/test phải lấy từ encoder chỉ học trên train.
+Mã: `scam.models.conversation`, cấu hình `configs/conversation.toml`. Encoder và GRU được fine-tune chung, encoder dùng learning rate nhỏ hơn. `--context none` bỏ GRU để làm thí nghiệm đối chứng (E1/E2), `gru` là E3/E4. Chỉ số nằm trong `scam.models.early_warning`.
 
 Mặt nạ padding phải áp dụng cho cả loss lẫn metric. Viết test nhân quả: thay đổi lượt sau không được làm đổi dự đoán của lượt trước.
 

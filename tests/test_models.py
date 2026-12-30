@@ -60,37 +60,11 @@ def test_baseline_writes_complete_run(data, tmp_path):
 
 
 @pytest.mark.parametrize("kind", ["modernbert", "xlm-roberta"])
-def test_encoder_learns_saves_and_reloads(kind, data, tmp_path):
+def test_encoder_learns_saves_and_reloads(kind, data, tmp_path, tiny_encoder):
     torch = pytest.importorskip("torch")
-    transformers = pytest.importorskip("transformers")
-    from tokenizers import Tokenizer, models, pre_tokenizers
-
     from scam.models.encoder import ScamClassifier, train
 
-    vocab = ["<s>", "<pad>", "</s>", "<unk>", "otp", "money", "hello", "friend"]
-    raw = Tokenizer(models.WordLevel({w: i for i, w in enumerate(vocab)}, unk_token="<unk>"))
-    raw.pre_tokenizer = pre_tokenizers.Whitespace()
-    tiny = tmp_path / kind
-    transformers.PreTrainedTokenizerFast(
-        tokenizer_object=raw, pad_token="<pad>", unk_token="<unk>"
-    ).save_pretrained(tiny)
-    config = transformers.AutoConfig.for_model(
-        kind,
-        vocab_size=len(vocab),
-        hidden_size=16,
-        intermediate_size=32,
-        num_hidden_layers=1,
-        num_attention_heads=2,
-        max_position_embeddings=64,
-        pad_token_id=1,
-        bos_token_id=0,
-        eos_token_id=2,
-        cls_token_id=0,
-        sep_token_id=2,
-    )
-    transformers.AutoModel.from_config(config).save_pretrained(tiny)
-
-    spec, out = {"name": str(tiny)}, tmp_path / "runs"
+    spec, out = tiny_encoder(kind, ["otp", "money", "hello", "friend"]), tmp_path / "runs"
     metrics = train("tiny", spec, CFG, data, out, seed=0)
     assert metrics["test"]["all"]["f1"] == 1.0
     assert metrics["history"][-1]["val_pr_auc"] == 1.0
