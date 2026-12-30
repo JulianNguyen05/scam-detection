@@ -161,8 +161,6 @@ Kết quả tạm trên `vi-v2-nhap` (64 hội thoại test, trung bình ± đ�
 
 GRU giúp rõ ở mức nguy cơ nhưng chưa giúp cảnh báo sớm hơn. Tập test của `vi-v1-nhap` và `vi-v2-nhap` khác nhau nên không so trực tiếp điểm hai bản.
 
-Tập test của v2 khác v1 nên không so trực tiếp điểm hai bản.
-
 ## Quy ước
 
 - Không commit thẳng vào `main`: tạo nhánh `feat/...`, `fix/...`, `exp/...` rồi mở pull request.
