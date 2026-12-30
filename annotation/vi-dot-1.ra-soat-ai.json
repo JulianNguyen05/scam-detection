@@ -1,0 +1,9 @@
+{
+  "reviewer": "Claude (AI), không phải người",
+  "date": "2026-12-30",
+  "method": "Đối chiếu từng hội thoại val, test với hướng dẫn gán nhãn và các nguồn trong nguon-vi-dot-1.md",
+  "conversations": 60,
+  "turns": 297,
+  "turns_changed": 10,
+  "digest": "4c80e749740b"
+}

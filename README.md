@@ -2,7 +2,7 @@
 
 Đồ án tốt nghiệp, Khoa Công nghệ Thông tin, Trường Đại học Nha Trang. Hệ thống dùng học sâu để nhận diện thủ đoạn, mức nguy cơ và cảnh báo sớm theo diễn biến hội thoại tiếng Việt và tiếng Anh.
 
-> **Trạng thái:** đã có dữ liệu công khai, baseline, mã fine-tune encoder và mã mô hình GRU. Đã soạn 250 hội thoại tiếng Việt có nhãn nháp theo từng lượt; val và test đang chờ người duyệt nên mô hình GRU chưa được huấn luyện thật, nên chưa có mô hình cho web; API phân tích trả về mã 503.
+> **Trạng thái:** đã có dữ liệu công khai, baseline, mã fine-tune encoder và mã mô hình GRU. Đã soạn 250 hội thoại tiếng Việt có nhãn nháp theo từng lượt; val và test đã được AI rà soát theo [cảnh báo của công an](annotation/nguon-vi-dot-1.md) nhưng chưa có người duyệt. Mô hình GRU chưa được huấn luyện thật nên chưa có mô hình cho web; API phân tích trả về mã 503.
 
 ## Công nghệ
 
@@ -132,6 +132,14 @@ Khi có đủ hai tệp kết quả, tính độ đồng thuận và liệt kê 
 ```powershell
 uv run python -m scam.data.agreement nguoi-1.json nguoi-2.json
 ```
+
+Ghép các đợt thành tệp huấn luyện. Khi val và test chưa có người duyệt, lệnh chỉ tạo bản nháp `data/processed/vi-v1-nhap.jsonl`:
+
+```powershell
+uv run python -m scam.data.build annotation/pilot-v1.txt annotation/vi-dot-1.txt --draft
+```
+
+`label_source` ghi ai đã xem nhãn: `ai_draft`, `ai_reviewed` hoặc `human_reviewed`. Điểm đo trên bản nháp phải ghi rõ là chấm bằng nhãn do AI rà soát.
 
 ## Quy ước
 

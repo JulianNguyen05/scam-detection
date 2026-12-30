@@ -1,11 +1,14 @@
+import json
 import random
+import re
 from pathlib import Path
 
 import pytest
 
 from scam.data.agreement import disagreements, kappa, measure, pair_turns
 from scam.data.annotation import TACTIC_GUIDE, blind_set, parse_source, render, review_set
-from scam.data.build import apply_review
+from scam.data.build import apply_review, mark_ai_review, review_digest
+from scam.data.build import main as build_main
 from scam.schema import Tactic
 
 SOURCE = """
@@ -179,6 +182,44 @@ def test_review_replaces_drafts_only_in_val_and_test():
     assert by_split["test"]["turns"][0]["risk"] == 2
     assert by_split["test"]["label_source"] == "human_reviewed"
     assert by_split["train"]["label_source"] == "ai_draft"
+
+
+def test_ai_review_is_recorded_apart_from_human_review():
+    rows = parse_source(SOURCE, "t")
+    record = {"digest": review_digest(rows, "t")}
+    mark_ai_review(rows, "t", record)
+    assert {r["split"]: r["label_source"] for r in rows} == {
+        "train": "ai_draft",
+        "test": "ai_reviewed",
+    }
+    next(r for r in rows if r["split"] == "test")["turns"][0]["tactics"] = ["de_doa"]
+    with pytest.raises(ValueError, match="rà soát lại"):
+        mark_ai_review(rows, "t", record)
+
+
+def test_ai_review_does_not_unlock_the_final_file(tmp_path, monkeypatch):
+    source = tmp_path / "t.txt"
+    source.write_text(SOURCE, encoding="utf-8")
+    record = {"digest": review_digest(parse_source(SOURCE, "t"), "t")}
+    source.with_suffix(".ra-soat-ai.json").write_text(json.dumps(record), encoding="utf-8")
+    argv = ["build", str(source), "--out", str(tmp_path / "vi.jsonl")]
+    monkeypatch.setattr("sys.argv", argv)
+    with pytest.raises(SystemExit):
+        build_main()
+    monkeypatch.setattr("sys.argv", [*argv, "--draft"])
+    build_main()
+    assert not (tmp_path / "vi.jsonl").exists()
+    assert "ai_reviewed" in (tmp_path / "vi-nhap.jsonl").read_text(encoding="utf-8")
+
+
+def test_every_val_and_test_situation_has_a_source():
+    table = Path("annotation/nguon-vi-dot-1.md").read_text(encoding="utf-8")
+    text = Path("annotation/vi-dot-1.txt").read_text(encoding="utf-8")
+    listed = set(re.findall(r"(?m)^(\d+)\. .+\(https://\S+\)$", table))
+    for scenario, situation, split in re.findall(r"(?m)^## (\w+) (\w+) (\w+)", text):
+        row = re.search(rf"(?m)^\| {scenario} {situation} \|.*$", table)[0]
+        refs = set(re.findall(r"\[(\d+)\]", row))
+        assert refs <= listed and (refs or split == "train"), row
 
 
 def test_unfinished_or_stale_review_is_rejected():
