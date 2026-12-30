@@ -7,6 +7,9 @@ services:
       dockerfile: web/backend/Dockerfile
     environment:
       SCAM_MAX_TEXT_CHARS: ${SCAM_MAX_TEXT_CHARS:-20000}
+    volumes:
+      - ./models:/app/models:ro
+      - hf-cache:/hf
     restart: unless-stopped
 
   frontend:
@@ -17,3 +20,6 @@ services:
       backend:
         condition: service_healthy
     restart: unless-stopped
+
+volumes:
+  hf-cache:

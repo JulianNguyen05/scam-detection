@@ -8,6 +8,38 @@ import {
   type Risk,
 } from './api'
 
+const TACTIC: Record<string, string> = {
+  gia_danh: 'Giả danh người hoặc cơ quan',
+  de_doa: 'Đe dọa',
+  khan_cap: 'Hối thúc làm ngay',
+  du_loi: 'Dụ bằng tiền hoặc quà',
+  yeu_cau_thong_tin: 'Đòi mã OTP hoặc thông tin',
+  yeu_cau_tien: 'Đòi chuyển tiền',
+  cai_ung_dung: 'Bảo cài ứng dụng hoặc bấm liên kết',
+  co_lap: 'Bảo giữ bí mật, không cho hỏi ai',
+}
+
+const EXAMPLES: { name: string; channel: Channel; text: string }[] = [
+  {
+    name: 'Cuộc gọi giả công an',
+    channel: 'call',
+    text: `Alo, tôi gọi từ công an thành phố, anh có phải chủ số điện thoại này không?
+Dạ đúng rồi, có chuyện gì vậy ạ?
+Tài khoản của anh liên quan đến một đường dây rửa tiền.
+Tôi có làm gì đâu ạ.
+Anh phải chuyển hết tiền sang tài khoản tạm giữ ngay hôm nay để chúng tôi kiểm tra.
+Và không được nói chuyện này với bất kỳ ai, kể cả người nhà.`,
+  },
+  {
+    name: 'Cuộc gọi giao hàng bình thường',
+    channel: 'call',
+    text: `Alo, em giao hàng đây, anh có ở nhà không ạ?
+Anh đang đi làm, em gửi bảo vệ giúp anh nhé.
+Dạ vâng, đơn này anh thanh toán rồi nên em gửi luôn ạ.
+Cảm ơn em.`,
+  },
+]
+
 const RISK: Record<Risk, { icon: string; title: string; advice: string }> = {
   0: {
     icon: '○',
@@ -53,6 +85,14 @@ export function App() {
       .catch(() => setServer('offline'))
   }, [])
 
+  function showExample(example: (typeof EXAMPLES)[number]) {
+    setChannel(example.channel)
+    setLang('vi')
+    setText(example.text)
+    setResult(null)
+    setError('')
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault()
     setBusy(true)
@@ -79,13 +119,28 @@ export function App() {
         </p>
       )}
 
+      <div className="examples">
+        <span>Thử ví dụ:</span>
+        {EXAMPLES.map((example) => (
+          <button
+            key={example.name}
+            type="button"
+            className="secondary"
+            disabled={busy}
+            onClick={() => showExample(example)}
+          >
+            {example.name}
+          </button>
+        ))}
+      </div>
+
       <form onSubmit={submit}>
         <div className="options">
           <label>
             Loại nội dung
             <select value={channel} onChange={(e) => setChannel(e.target.value as Channel)}>
-              <option value="message">Tin nhắn</option>
-              <option value="call">Cuộc gọi</option>
+              <option value="message">Một tin nhắn</option>
+              <option value="call">Cuộc gọi hoặc đoạn chat</option>
             </select>
           </label>
           <label>
@@ -96,6 +151,9 @@ export function App() {
             </select>
           </label>
         </div>
+        {lang === 'en' && (
+          <p className="notice">Mô hình chưa được kiểm tra với tiếng Anh, kết quả dễ sai.</p>
+        )}
         <label>
           Nội dung{channel === 'call' && ' (mỗi lượt nói một dòng)'}
           <textarea
@@ -122,20 +180,48 @@ export function App() {
 
 function Result({ result }: { result: AnalysisResult }) {
   const risk = RISK[result.overall_risk]
+  const found = new Map<string, number[]>()
+  for (const turn of result.turns) {
+    for (const { id } of turn.tactics) found.set(id, [...(found.get(id) ?? []), turn.index + 1])
+  }
+  const many = result.turns.length > 1
   return (
     <section className={`result risk-${result.overall_risk}`} role="alert">
       <h2>
         <span aria-hidden="true">{risk.icon}</span> {risk.title}
       </h2>
-      <p>{risk.advice}</p>
-      <ol>
+      <p className="advice">{risk.advice}</p>
+      {many && result.first_alert_turn !== null && (
+        <p>
+          Cảnh báo từ câu thứ <strong>{result.first_alert_turn + 1}</strong> trong{' '}
+          {result.turns.length} câu.
+        </p>
+      )}
+      {result.overall_risk > 0 && found.size > 0 && (
+        <>
+          <h3>Dấu hiệu tìm thấy</h3>
+          <ul>
+            {[...found].map(([id, lines]) => (
+              <li key={id}>
+                {TACTIC[id] ?? id}
+                {many && ` (câu ${lines.join(', ')})`}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <h3>{many ? 'Diễn biến từng câu' : 'Nội dung đã kiểm tra'}</h3>
+      <ol className="turns">
         {result.turns.map((turn) => (
-          <li key={turn.index}>
-            {turn.text} <small>{RISK[turn.risk].title}</small>
+          <li key={turn.index} className={`risk-${turn.risk}`}>
+            {turn.text}
+            <small>
+              <span aria-hidden="true">{RISK[turn.risk].icon}</span> {RISK[turn.risk].title}
+            </small>
           </li>
         ))}
       </ol>
-      <small>Kết quả chỉ để tham khảo, mô hình có thể sai.</small>
+      <small>Kết quả chỉ để tham khảo, mô hình có thể sai. Bản mô hình: {result.model_version}</small>
     </section>
   )
 }

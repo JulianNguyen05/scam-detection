@@ -16,7 +16,7 @@ import numpy as np
 import torch
 from torch import nn
 from torch.utils.data import DataLoader
-from transformers import AutoModel, AutoModelForMaskedLM
+from transformers import AutoConfig, AutoModel, AutoModelForMaskedLM
 from transformers.utils import logging as hf_logging
 
 from scam.data.dataset import by_split, conversation_text, file_hash, load_rows
@@ -32,17 +32,29 @@ from scam.models.training import (
 )
 
 
-def load_encoder(spec: dict) -> nn.Module:
+def load_encoder(spec: dict, pretrained: bool = True) -> nn.Module:
     """Nạp encoder đã huấn luyện trước; dừng ngay nếu có trọng số không được nạp.
+
+    pretrained=False: chỉ dựng kiến trúc, dành cho lúc nạp trọng số đã fine-tune ngay sau đó.
 
     transformers chỉ cảnh báo khi thiếu trọng số rồi khởi tạo ngẫu nhiên phần đó.
     """
     masked_lm = spec.get("load_as") == "masked_lm"
+    auto = AutoModelForMaskedLM if masked_lm else AutoModel
+    source = {
+        "revision": spec.get("revision"),
+        "trust_remote_code": spec.get("trust_remote_code", False),
+    }
+    if not pretrained:
+        config = AutoConfig.from_pretrained(spec["name"], **source)
+        model = auto.from_config(
+            config, dtype=torch.float32, trust_remote_code=source["trust_remote_code"]
+        )
+        return model.base_model if masked_lm else model
     hf_logging.set_verbosity_error()  # bảng LOAD REPORT được thay bằng kiểm tra bên dưới
-    model, info = (AutoModelForMaskedLM if masked_lm else AutoModel).from_pretrained(
+    model, info = auto.from_pretrained(
         spec["name"],
-        revision=spec.get("revision"),
-        trust_remote_code=spec.get("trust_remote_code", False),
+        **source,
         dtype=torch.float32,
         output_loading_info=True,
     )

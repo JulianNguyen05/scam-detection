@@ -1,5 +1,6 @@
 """Điểm vào duy nhất của mô hình: văn bản, ghi âm và micro đều gọi Analyzer.analyze."""
 
+from pathlib import Path
 from typing import Protocol
 
 from scam.schema import AnalysisResult, Risk, Turn, TurnResult
@@ -23,6 +24,14 @@ def summarize(results: list[TurnResult], model_version: str) -> AnalysisResult:
     )
 
 
-def load_analyzer() -> Analyzer | None:
-    """Nạp mô hình đã huấn luyện. Hiện chưa có mô hình nào nên trả về None."""
-    return None
+def load_analyzer(run_dir: Path) -> Analyzer | None:
+    """Nạp mô hình từ thư mục một lần huấn luyện; None nếu chưa có trọng số ở đó.
+
+    Thiếu tệp khác hoặc trọng số không khớp thì báo lỗi ngay thay vì âm thầm chạy sai.
+    """
+    if not (run_dir / "model.pt").exists():
+        return None
+    # Chỉ nạp PyTorch khi thật sự có mô hình
+    from scam.models.serving import ConversationAnalyzer
+
+    return ConversationAnalyzer(run_dir)

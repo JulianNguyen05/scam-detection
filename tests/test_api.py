@@ -1,4 +1,5 @@
 import pytest
+from app.config import settings
 from app.main import app
 from fastapi.testclient import TestClient
 
@@ -14,7 +15,8 @@ class FakeAnalyzer:
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch, tmp_path):
+    monkeypatch.setattr(settings, "run_dir", tmp_path)  # máy có sẵn mô hình cũng không nạp
     with TestClient(app) as c:
         yield c
 
@@ -30,6 +32,12 @@ def test_analyze_call_splits_lines(client):
     assert r.status_code == 200
     assert [t["text"] for t in r.json()["turns"]] == ["một", "hai"]
     assert r.json()["first_alert_turn"] == 0
+
+
+def test_too_many_turns_are_rejected(client):
+    client.app.state.analyzer = FakeAnalyzer()
+    body = {"text": "a\n" * (settings.max_turns + 1), "channel": "call"}
+    assert client.post("/api/analyze/text", json=body).status_code == 422
 
 
 @pytest.mark.parametrize("text", ["", "   ", "a" * 20_001])

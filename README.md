@@ -2,7 +2,7 @@
 
 Đồ án tốt nghiệp, Khoa Công nghệ Thông tin, Trường Đại học Nha Trang. Hệ thống dùng học sâu để nhận diện thủ đoạn, mức nguy cơ và cảnh báo sớm theo diễn biến hội thoại tiếng Việt và tiếng Anh.
 
-> **Trạng thái:** đã có dữ liệu công khai, baseline, mã fine-tune encoder và mã mô hình GRU. Đã soạn 450 hội thoại tiếng Việt có nhãn nháp theo từng lượt; val và test đã được AI rà soát theo cảnh báo của công an ([đợt 1](annotation/nguon-vi-dot-1.md), [đợt 2](annotation/nguon-vi-dot-2.md)) nhưng chưa có người duyệt. Mô hình GRU đã chạy thử trên 250 hội thoại đầu, chưa đủ tốt để đưa lên web; API phân tích trả về mã 503.
+> **Trạng thái:** đã có dữ liệu công khai, baseline, mã fine-tune encoder và mã mô hình GRU. Đã soạn 450 hội thoại tiếng Việt có nhãn nháp theo từng lượt; val và test đã được AI rà soát theo cảnh báo của công an ([đợt 1](annotation/nguon-vi-dot-1.md), [đợt 2](annotation/nguon-vi-dot-2.md)) nhưng chưa có người duyệt. Mô hình GRU đã chạy thử trên 250 hội thoại đầu, kết quả còn tạm thời. Web đã nối với mô hình nhưng trọng số không nằm trong kho; chưa chép trọng số vào `models/web` thì API phân tích trả về mã 503.
 
 ## Công nghệ
 
@@ -36,6 +36,15 @@ docker compose up --build
 ```
 
 Mở http://localhost:8088. Đổi cổng bằng `WEB_PORT` trong `.env` (xem `.env.example`).
+
+## Đưa mô hình vào web
+
+Trên Google Drive, mở thư mục một lần chạy có tệp `model.pt` trong `datn/experiments/hoi-thoai` (seed 42, bản `gru`). Chép ba tệp `model.pt`, `config.json`, `metrics.json` vào `models/web`, rồi khởi động lại API. Đổi thư mục bằng biến `SCAM_RUN_DIR`.
+
+- Chạy không qua Docker thì cần thêm thư viện mô hình: `uv sync --extra web --extra data --extra ml`.
+- Lần đầu cần mạng để tải tokenizer từ Hugging Face; các lần sau dùng bản đã lưu.
+- Mức cảnh báo dùng đúng ngưỡng đã chọn trên tập val, để web khớp với kết quả đo.
+- Mô hình mới học tiếng Việt, chưa được kiểm tra với tiếng Anh.
 
 ## Phát triển
 

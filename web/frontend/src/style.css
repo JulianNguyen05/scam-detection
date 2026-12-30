@@ -14,11 +14,18 @@ select, textarea, button { font: inherit; padding: 0.7rem; border-radius: 6px; }
 select, textarea { width: 100%; border: 1px solid #75808d; background: #fff; color: inherit; }
 textarea { resize: vertical; }
 button { border: 0; background: #0b5cad; color: #fff; font-weight: 600; cursor: pointer; }
+.examples { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+button.secondary { padding: 0.4rem 0.8rem; border: 1px solid #0b5cad; background: #fff; color: #0b5cad; }
 button:disabled { background: #d5dbe1; color: #4d5864; cursor: not-allowed; }
 :focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
 .notice { padding: 0.8rem 1rem; border-radius: 6px; background: #fff0c9; color: #573f00; }
 .result { margin-top: 1.5rem; padding: 1rem; border: 3px solid; border-radius: 6px; background: #fff; }
 .result h2 { margin: 0; }
+.result h3 { margin: 1rem 0 0.3rem; font-size: 1.05rem; }
+.result ul { margin: 0; padding-left: 1.3rem; }
+.advice { font-size: 1.15rem; font-weight: 600; }
+.turns { margin: 0 0 1rem; padding: 0; list-style-position: inside; }
+.turns li { margin-bottom: 0.4rem; padding: 0.4rem 0.7rem; border-left-width: 6px; border-left-style: solid; }
 .result li { overflow-wrap: anywhere; }
 .result small { display: block; color: #4d5864; }
 .risk-0 { border-color: #5b6875; }

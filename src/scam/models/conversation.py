@@ -38,9 +38,9 @@ UNLABELED = -100
 
 
 class ConversationModel(nn.Module):
-    def __init__(self, spec: dict, context: str, gru_size: int, dropout: float):
+    def __init__(self, spec: dict, context: str, gru_size: int, dropout: float, pretrained=True):
         super().__init__()
-        self.encoder = load_encoder(spec)
+        self.encoder = load_encoder(spec, pretrained)
         size = self.encoder.config.hidden_size
         self.dropout = nn.Dropout(dropout)
         # Một chiều: BiGRU sẽ nhìn thấy lượt tương lai và làm sai kết quả cảnh báo sớm.
@@ -53,7 +53,13 @@ class ConversationModel(nn.Module):
         self, input_ids: torch.Tensor, attention_mask: torch.Tensor, lengths: list[int]
     ) -> tuple[torch.Tensor, torch.Tensor]:
         """Các lượt của mọi hội thoại xếp nối tiếp; lengths là số lượt của từng hội thoại."""
-        turns = self.dropout(mean_pool(self.encoder, input_ids, attention_mask))
+        return self.classify(mean_pool(self.encoder, input_ids, attention_mask), lengths)
+
+    def classify(
+        self, vectors: torch.Tensor, lengths: list[int]
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """Phần sau encoder, tách riêng để web mã hoá từng nhóm lượt nhỏ rồi mới chạy GRU."""
+        turns = self.dropout(vectors)
         if self.gru:
             # Đệm ở cuối nên GRU một chiều không đọc phần đệm trước lượt thật.
             states, _ = self.gru(pad_sequence(turns.split(lengths), batch_first=True))
