@@ -15,6 +15,16 @@ asr = ["faster-whisper>=1.1,<2"]
 [dependency-groups]
 dev = ["uv>=0.9", "pytest>=8", "ruff>=0.9", "httpx2"]
 
+# Bản torch mặc định trên Linux kèm CUDA nặng vài GB; Docker và CI chỉ chạy CPU.
+# Colab cài bằng pip nên không bị ảnh hưởng.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

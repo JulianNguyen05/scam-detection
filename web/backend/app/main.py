@@ -13,7 +13,7 @@ from scam.text import split_turns
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    app.state.analyzer = load_analyzer()
+    app.state.analyzer = load_analyzer(settings.run_dir)
     yield
 
 
@@ -56,4 +56,6 @@ def analyze_text(
     turns = split_turns(body.text, body.channel)
     if not turns:
         raise HTTPException(422, "Nội dung trống")
+    if len(turns) > settings.max_turns:
+        raise HTTPException(422, f"Tối đa {settings.max_turns} lượt nói mỗi lần kiểm tra")
     return analyzer.analyze(turns)
