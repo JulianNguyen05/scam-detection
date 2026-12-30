@@ -1,6 +1,6 @@
 """Nhận diện thủ đoạn và mức nguy cơ tại từng lượt nói, theo diễn biến hội thoại.
 
-python -m scam.models.conversation --model mmbert --data data/processed/vi-v1.jsonl
+python -m scam.models.conversation --model mmbert --data data/processed/vi-v2-nhap.jsonl
 
 Encoder đọc từng lượt, GRU một chiều nhớ các lượt trước. --context none bỏ GRU để đo xem
 ngữ cảnh hội thoại giúp được bao nhiêu.

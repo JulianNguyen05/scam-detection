@@ -59,7 +59,7 @@ def main():
     parser.add_argument(
         "--draft", action="store_true", help="chấp nhận val/test chưa có người duyệt"
     )
-    parser.add_argument("--out", type=Path, default=Path("data/processed/vi-v1.jsonl"))
+    parser.add_argument("--out", type=Path, default=Path("data/processed/vi-v2.jsonl"))
     args = parser.parse_args()
 
     reviews = {}

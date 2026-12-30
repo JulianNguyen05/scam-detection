@@ -2,7 +2,7 @@
 
 Đồ án tốt nghiệp, Khoa Công nghệ Thông tin, Trường Đại học Nha Trang. Hệ thống dùng học sâu để nhận diện thủ đoạn, mức nguy cơ và cảnh báo sớm theo diễn biến hội thoại tiếng Việt và tiếng Anh.
 
-> **Trạng thái:** đã có dữ liệu công khai, baseline, mã fine-tune encoder và mã mô hình GRU. Đã soạn 250 hội thoại tiếng Việt có nhãn nháp theo từng lượt; val và test đã được AI rà soát theo [cảnh báo của công an](annotation/nguon-vi-dot-1.md) nhưng chưa có người duyệt. Mô hình GRU chưa được huấn luyện thật nên chưa có mô hình cho web; API phân tích trả về mã 503.
+> **Trạng thái:** đã có dữ liệu công khai, baseline, mã fine-tune encoder và mã mô hình GRU. Đã soạn 450 hội thoại tiếng Việt có nhãn nháp theo từng lượt; val và test đã được AI rà soát theo cảnh báo của công an ([đợt 1](annotation/nguon-vi-dot-1.md), [đợt 2](annotation/nguon-vi-dot-2.md)) nhưng chưa có người duyệt. Mô hình GRU đã chạy thử trên 250 hội thoại đầu, chưa đủ tốt để đưa lên web; API phân tích trả về mã 503.
 
 ## Công nghệ
 
@@ -133,13 +133,24 @@ Khi có đủ hai tệp kết quả, tính độ đồng thuận và liệt kê 
 uv run python -m scam.data.agreement nguoi-1.json nguoi-2.json
 ```
 
-Ghép các đợt thành tệp huấn luyện. Khi val và test chưa có người duyệt, lệnh chỉ tạo bản nháp `data/processed/vi-v1-nhap.jsonl`:
+Ghép các đợt thành tệp huấn luyện. Khi val và test chưa có người duyệt, lệnh chỉ tạo bản nháp `data/processed/vi-v2-nhap.jsonl`:
 
 ```powershell
-uv run python -m scam.data.build annotation/pilot-v1.txt annotation/vi-dot-1.txt --draft
+uv run python -m scam.data.build annotation/pilot-v1.txt annotation/vi-dot-1.txt annotation/vi-dot-2.txt --draft
 ```
 
 `label_source` ghi ai đã xem nhãn: `ai_draft`, `ai_reviewed` hoặc `human_reviewed`. Điểm đo trên bản nháp phải ghi rõ là chấm bằng nhãn do AI rà soát.
+
+Kết quả tạm trên `vi-v1-nhap` (32 hội thoại test, trung bình 3 seed, nhãn do AI rà soát):
+
+| Mô hình | F1 mức nguy cơ | F1 thủ đoạn | Recall cảnh báo | Báo động giả |
+|---|---|---|---|---|
+| mmBERT + GRU | 0,698 | 0,667 | 0,812 | 0,229 |
+| mmBERT, không GRU | 0,523 | 0,617 | 0,792 | 0,312 |
+| XLM-R + GRU | 0,718 | 0,568 | 0,938 | 0,146 |
+| XLM-R, không GRU | 0,559 | 0,538 | 0,917 | 0,354 |
+
+Tập test của v2 khác v1 nên không so trực tiếp điểm hai bản.
 
 ## Quy ước
 
