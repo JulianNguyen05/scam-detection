@@ -2,7 +2,7 @@
 
 Đồ án tốt nghiệp, Khoa Công nghệ Thông tin, Trường Đại học Nha Trang. Hệ thống dùng học sâu để nhận diện thủ đoạn, mức nguy cơ và cảnh báo sớm theo diễn biến hội thoại tiếng Việt và tiếng Anh.
 
-> **Trạng thái:** đã có dữ liệu công khai, baseline, mã fine-tune encoder và mã mô hình GRU. Đã soạn 450 hội thoại tiếng Việt có nhãn nháp theo từng lượt; val và test đã được AI rà soát theo cảnh báo của công an ([đợt 1](annotation/nguon-vi-dot-1.md), [đợt 2](annotation/nguon-vi-dot-2.md)) nhưng chưa có người duyệt. Mô hình GRU đã chạy thử trên 250 hội thoại đầu, kết quả còn tạm thời. Web đã nối với mô hình nhưng trọng số không nằm trong kho; chưa chép trọng số vào `models/web` thì API phân tích trả về mã 503.
+> **Trạng thái:** đã có dữ liệu công khai, baseline, mã fine-tune encoder và mã mô hình GRU. Đã soạn 450 hội thoại tiếng Việt có nhãn nháp theo từng lượt; val và test đã được AI rà soát theo cảnh báo của công an ([đợt 1](annotation/nguon-vi-dot-1.md), [đợt 2](annotation/nguon-vi-dot-2.md)) nhưng chưa có người duyệt. Mô hình GRU đã chạy trên cả 450 hội thoại, kết quả còn tạm thời. Web đã nối với mô hình nhưng trọng số không nằm trong kho; chưa chép trọng số vào `models/web` thì API phân tích trả về mã 503.
 
 ## Công nghệ
 
@@ -150,14 +150,16 @@ uv run python -m scam.data.build annotation/pilot-v1.txt annotation/vi-dot-1.txt
 
 `label_source` ghi ai đã xem nhãn: `ai_draft`, `ai_reviewed` hoặc `human_reviewed`. Điểm đo trên bản nháp phải ghi rõ là chấm bằng nhãn do AI rà soát.
 
-Kết quả tạm trên `vi-v1-nhap` (32 hội thoại test, trung bình 3 seed, nhãn do AI rà soát):
+Kết quả tạm trên `vi-v2-nhap` (64 hội thoại test, trung bình ± độ lệch chuẩn của 3 seed, nhãn do AI rà soát):
 
-| Mô hình | F1 mức nguy cơ | F1 thủ đoạn | Recall cảnh báo | Báo động giả |
-|---|---|---|---|---|
-| mmBERT + GRU | 0,698 | 0,667 | 0,812 | 0,229 |
-| mmBERT, không GRU | 0,523 | 0,617 | 0,792 | 0,312 |
-| XLM-R + GRU | 0,718 | 0,568 | 0,938 | 0,146 |
-| XLM-R, không GRU | 0,559 | 0,538 | 0,917 | 0,354 |
+| Mô hình | F1 mức nguy cơ | F1 thủ đoạn | Recall cảnh báo | Báo động giả | Cảnh báo trước yêu cầu |
+|---|---|---|---|---|---|
+| mmBERT + GRU | 0,747 ± 0,027 | 0,783 ± 0,019 | 0,958 ± 0,018 | 0,115 ± 0,065 | 0,333 ± 0,110 |
+| mmBERT, không GRU | 0,565 ± 0,009 | 0,747 ± 0,042 | 0,906 ± 0,031 | 0,177 ± 0,036 | 0,354 ± 0,110 |
+| XLM-R + GRU | 0,755 ± 0,012 | 0,726 ± 0,027 | 0,917 ± 0,048 | 0,115 ± 0,048 | 0,260 ± 0,036 |
+| XLM-R, không GRU | 0,596 ± 0,015 | 0,680 ± 0,015 | 0,896 ± 0,048 | 0,156 ± 0,031 | 0,323 ± 0,036 |
+
+GRU giúp rõ ở mức nguy cơ nhưng chưa giúp cảnh báo sớm hơn. Tập test của `vi-v1-nhap` và `vi-v2-nhap` khác nhau nên không so trực tiếp điểm hai bản.
 
 Tập test của v2 khác v1 nên không so trực tiếp điểm hai bản.
 
