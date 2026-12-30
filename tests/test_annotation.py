@@ -4,17 +4,20 @@ from pathlib import Path
 import pytest
 
 from scam.data.agreement import disagreements, kappa, measure, pair_turns
-from scam.data.annotation import TACTIC_GUIDE, blind_set, parse_source, render
+from scam.data.annotation import TACTIC_GUIDE, blind_set, parse_source, render, review_set
+from scam.data.build import apply_review
 from scam.schema import Tactic
 
 SOURCE = """
-# cong_an scam call
-C0 gia_danh | Tôi là công an.
+## cong_an vneid test
+# scam call
+C gia_danh | Tôi là công an.
 R | Dạ.
-C3 yeu_cau_tien khan_cap | Chuyển tiền ngay.
-# shipper normal message
-C1 yeu_cau_tien | Đơn 95 nghìn ạ.
-R0 | Đúng đơn của anh.
+C yeu_cau_tien khan_cap | Chuyển tiền ngay.
+## shipper train
+# normal message
+C yeu_cau_tien | Đơn 95 nghìn ạ.
+R+ | Đúng đơn của anh.
 """
 
 
@@ -42,11 +45,11 @@ def test_receiver_carries_risk_forward():
 
 
 @pytest.mark.parametrize(
-    "bad", ["C | thiếu mức", "R de_doa | sai vai", "C0 bia_dat | nhãn lạ", "lạc dòng"]
+    "bad", ["C+ | sai dấu", "R de_doa | sai vai", "C bia_dat | nhãn lạ", "## x train", "lạc dòng"]
 )
 def test_bad_source_is_rejected(bad):
     with pytest.raises(ValueError):
-        parse_source(f"# x scam call\nC0 | mở đầu\n{bad}", "t")
+        parse_source(f"## x train\n# scam call\nC | mở đầu\n{bad}", "t")
 
 
 def test_annotators_never_see_answers():
@@ -57,7 +60,7 @@ def test_annotators_never_see_answers():
 
 
 def test_text_cannot_close_the_script_tag():
-    rows = parse_source("# x scam call\nC0 | </script><b>", "t")
+    rows = parse_source("## x train\n# scam call\nC | </script><b>", "t")
     assert "</script>" not in render(blind_set(rows, "t"), "__DATA__")
 
 
@@ -113,3 +116,74 @@ def test_mismatched_files_are_rejected():
     for other in (answers(data, "a"), answers(data, "B") | {"hash": "khác"}):
         with pytest.raises(ValueError):
             pair_turns(a, other, data["conversations"])
+
+
+def risks(body):
+    return [t["risk"] for t in parse_source(f"## x train\n# scam call\n{body}", "t")[0]["turns"]]
+
+
+@pytest.mark.parametrize(
+    "body, expected",
+    [
+        ("C gia_danh | a\nR | b\nC khan_cap | c\nR | d\nC yeu_cau_tien | e", [0, 0, 2, 2, 3]),
+        ("C gia_danh | a\nR | b\nC otp | c", [0, 0, 3]),
+        ("C yeu_cau_thong_tin | a\nR | b\nC gia_danh | c", [1, 1, 1]),
+        # Đã xác nhận thì yêu cầu trả tiền không còn đáng ngờ, nhưng thúc ép vẫn làm tăng mức
+        ("C yeu_cau_tien | a\nR+ | b\nC yeu_cau_tien | c", [1, 0, 0]),
+        ("C yeu_cau_tien | a\nR+ | b\nC khan_cap | c", [1, 0, 3]),
+        # Xác nhận không hạ được mức 2, 3 hay dấu hiệu áp lực
+        ("C khan_cap | a\nR+ | b", [1, 1]),
+        ("C khan_cap yeu_cau_tien | a\nR+ | b", [3, 3]),
+    ],
+)
+def test_risk_follows_the_four_questions(body, expected):
+    assert risks(body) == expected
+
+
+def test_batches_keep_situations_balanced_and_in_one_split():
+    source = Path(__file__).parents[1] / "annotation/vi-dot-1.txt"
+    rows = parse_source(source.read_text(encoding="utf-8"), "vi-dot-1")
+    groups = {}
+    for r in rows:
+        groups.setdefault(r["group_id"], []).append((r["split"], r["is_scam"]))
+        speakers = [t["speaker"] for t in r["turns"]]
+        assert all(a != b for a, b in zip(speakers, speakers[1:], strict=False)), r["id"]
+    assert len(rows) == 200
+    for items in groups.values():
+        assert sorted(s for _, s in items) == [0, 0, 1, 1] and len({x for x, _ in items}) == 1
+
+
+def test_card_number_and_otp_in_one_turn_count_once():
+    rows = parse_source("## x train\n# scam call\nC yeu_cau_thong_tin otp | a", "t")
+    assert rows[0]["turns"][0] == {
+        "speaker": "caller",
+        "text": "a",
+        "tactics": ["yeu_cau_thong_tin"],
+        "risk": 3,
+    }
+
+
+def reviewed(rows, **changes):
+    data = review_set(rows, "t")
+    turns = {c["id"]: [label(0) | t["draft"] for t in c["turns"]] for c in data["conversations"]}
+    next(iter(turns.values()))[0] |= changes
+    rows = [{"id": k, "turns": v} for k, v in turns.items()]
+    return {"set": data["set"], "hash": data["hash"], "conversations": rows}
+
+
+def test_review_replaces_drafts_only_in_val_and_test():
+    rows = parse_source(SOURCE, "t")
+    assert len(review_set(rows, "t")["conversations"]) == 1
+    assert apply_review(rows, "t", reviewed(rows, risk=2)) == (3, 1)
+    by_split = {r["split"]: r for r in rows}
+    assert by_split["test"]["turns"][0]["risk"] == 2
+    assert by_split["test"]["label_source"] == "human_reviewed"
+    assert by_split["train"]["label_source"] == "ai_draft"
+
+
+def test_unfinished_or_stale_review_is_rejected():
+    rows = parse_source(SOURCE, "t")
+    with pytest.raises(ValueError, match="chưa duyệt"):
+        apply_review(rows, "t", reviewed(rows, unsure=True))
+    with pytest.raises(ValueError, match="không khớp"):
+        apply_review(rows, "t", reviewed(rows) | {"hash": "cu"})

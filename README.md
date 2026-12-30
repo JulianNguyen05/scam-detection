@@ -2,7 +2,7 @@
 
 Đồ án tốt nghiệp, Khoa Công nghệ Thông tin, Trường Đại học Nha Trang. Hệ thống dùng học sâu để nhận diện thủ đoạn, mức nguy cơ và cảnh báo sớm theo diễn biến hội thoại tiếng Việt và tiếng Anh.
 
-> **Trạng thái:** đã có dữ liệu công khai, baseline, mã fine-tune encoder và mã mô hình GRU. Mô hình GRU chưa được huấn luyện vì chưa có dữ liệu gán nhãn, nên chưa có mô hình cho web; API phân tích trả về mã 503.
+> **Trạng thái:** đã có dữ liệu công khai, baseline, mã fine-tune encoder và mã mô hình GRU. Đã soạn 250 hội thoại tiếng Việt có nhãn nháp theo từng lượt; val và test đang chờ người duyệt nên mô hình GRU chưa được huấn luyện thật, nên chưa có mô hình cho web; API phân tích trả về mã 503.
 
 ## Công nghệ
 
