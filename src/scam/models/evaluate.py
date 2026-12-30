@@ -60,7 +60,7 @@ def evaluate(rows: list[dict], scores: np.ndarray, threshold: float) -> dict:
     }
 
 
-def _versions() -> dict:
+def versions() -> dict:
     out = {"python": platform.python_version()}
     for package in ("numpy", "scikit-learn", "torch", "transformers"):
         try:
@@ -102,13 +102,13 @@ def save_run(
             for r, s in zip(rows, scores, strict=True):
                 keys = ("id", "split", "lang", "source", "origin", "scenario", "is_scam")
                 f.write(json.dumps({k: r[k] for k in keys} | {"score": float(s)}) + "\n")
-    _write_json(run_dir / "config.json", config | {"versions": _versions()})
+    write_json(run_dir / "config.json", config | {"versions": versions()})
     # Ghi cuối cùng: có metrics.json nghĩa là lần chạy đã hoàn tất.
-    _write_json(run_dir / "metrics.json", metrics)
+    write_json(run_dir / "metrics.json", metrics)
     return metrics
 
 
-def _write_json(path: Path, data: dict) -> None:
+def write_json(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

@@ -2,7 +2,7 @@
 
 Đồ án tốt nghiệp, Khoa Công nghệ Thông tin, Trường Đại học Nha Trang. Hệ thống dùng học sâu để nhận diện thủ đoạn, mức nguy cơ và cảnh báo sớm theo diễn biến hội thoại tiếng Việt và tiếng Anh.
 
-> **Trạng thái:** đã có dữ liệu công khai, baseline và mã fine-tune encoder. Chưa có mô hình cho web, nên API phân tích trả về mã 503.
+> **Trạng thái:** đã có dữ liệu công khai, baseline, mã fine-tune encoder và mã mô hình GRU. Mô hình GRU chưa được huấn luyện vì chưa có dữ liệu gán nhãn, nên chưa có mô hình cho web; API phân tích trả về mã 503.
 
 ## Công nghệ
 
@@ -94,6 +94,7 @@ GitHub Actions chạy lại các bước này và build Docker ở mỗi pull re
 3. Chạy lần lượt từng ô. Nếu dùng bản fork, sửa `REPO` ở ô đầu.
 
 4. Huấn luyện và so sánh các encoder: `notebooks/01_encoder_giai_doan_1.ipynb`.
+5. Mô hình GRU theo từng lượt nói: `notebooks/02_gru_hoi_thoai.ipynb`. Phần huấn luyện thật cần dữ liệu đã gán nhãn.
 
 ## Dữ liệu và baseline
 

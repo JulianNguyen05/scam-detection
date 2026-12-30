@@ -1,0 +1,12 @@
+# Mô hình theo dõi từng lượt nói. Tên encoder lấy từ [models] trong configs/encoder.toml.
+[train]
+max_turn_tokens = 96        # một lượt nói; phần dài hơn bị cắt
+batch_size = 2              # số hội thoại
+grad_accumulation = 4
+epochs = 10
+learning_rate = 2e-5        # encoder đã huấn luyện trước
+head_learning_rate = 1e-3   # GRU và đầu ra học từ đầu
+weight_decay = 0.01
+warmup_ratio = 0.1
+gru_size = 256
+dropout = 0.1

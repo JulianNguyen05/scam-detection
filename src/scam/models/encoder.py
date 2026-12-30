@@ -7,10 +7,8 @@ Mọi encoder dùng chung đường mã này: cùng cách pooling, đầu ra, d�
 
 import argparse
 import json
-import math
 import random
 import sys
-import time
 import tomllib
 from pathlib import Path
 
@@ -18,16 +16,20 @@ import numpy as np
 import torch
 from torch import nn
 from torch.utils.data import DataLoader
-from transformers import (
-    AutoModel,
-    AutoModelForMaskedLM,
-    AutoTokenizer,
-    get_linear_schedule_with_warmup,
-)
+from transformers import AutoModel, AutoModelForMaskedLM
 from transformers.utils import logging as hf_logging
 
 from scam.data.dataset import by_split, conversation_text, file_hash, load_rows
 from scam.models.evaluate import best_threshold, binary_metrics, save_run
+from scam.models.training import (
+    device_name,
+    finished_run,
+    fit,
+    load_tokenizer,
+    parameter_groups,
+    pick_device,
+    seed_everything,
+)
 
 
 def load_encoder(spec: dict) -> nn.Module:
@@ -56,6 +58,12 @@ def load_encoder(spec: dict) -> nn.Module:
     return model.base_model if masked_lm else model
 
 
+def mean_pool(encoder: nn.Module, ids: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+    hidden = encoder(input_ids=ids, attention_mask=mask).last_hidden_state
+    weight = mask.unsqueeze(-1).to(hidden.dtype)
+    return (hidden * weight).sum(1) / weight.sum(1).clamp(min=1)
+
+
 class ScamClassifier(nn.Module):
     def __init__(self, spec: dict):
         super().__init__()
@@ -64,23 +72,13 @@ class ScamClassifier(nn.Module):
         self.head = nn.Linear(self.encoder.config.hidden_size, 1)
 
     def forward(self, input_ids: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
-        hidden = self.encoder(input_ids=input_ids, attention_mask=attention_mask).last_hidden_state
-        mask = attention_mask.unsqueeze(-1).to(hidden.dtype)
-        pooled = (hidden * mask).sum(1) / mask.sum(1).clamp(min=1)
+        pooled = mean_pool(self.encoder, input_ids, attention_mask)
         return self.head(self.dropout(pooled)).squeeze(-1)
 
 
 def load_config(path: Path, model: str) -> tuple[dict, dict]:
     config = tomllib.loads(path.read_text(encoding="utf-8"))
     return config["models"][model], config["train"]
-
-
-def pick_device() -> tuple[torch.device, torch.dtype | None]:
-    if not torch.cuda.is_available():
-        return torch.device("cpu"), None
-    # T4 chỉ giả lập bf16 nên chậm; khi đó dùng fp16.
-    native_bf16 = torch.cuda.is_bf16_supported(including_emulation=False)
-    return torch.device("cuda"), torch.bfloat16 if native_bf16 else torch.float16
 
 
 def make_loader(rows, tokenizer, train_cfg, seed: int | None = None) -> DataLoader:
@@ -140,17 +138,10 @@ def train(
         "train": cfg,
         "limit": limit,
     }
-    done = run_dir / "metrics.json"
-    if done.exists():
-        old = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
-        if {k: old.get(k) for k in config} != config:
-            raise SystemExit(f"{run_dir} đã có kết quả với cấu hình khác. Hãy đổi --out.")
-        print(f"{run_dir} đã hoàn tất, bỏ qua")
-        return json.loads(done.read_text(encoding="utf-8"))
+    if (old := finished_run(run_dir, config)) is not None:
+        return old
 
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
+    seed_everything(seed)
     rows = load_rows(data)
     parts = {s: by_split(rows, s) for s in ("train", "val", "test")}
     if limit:
@@ -162,81 +153,38 @@ def train(
         f"{name}: {device}, {amp or 'fp32'}, "
         + ", ".join(f"{s} {len(r)}" for s, r in parts.items())
     )
-    tokenizer = AutoTokenizer.from_pretrained(
-        spec["name"],
-        revision=spec.get("revision"),
-        trust_remote_code=spec.get("trust_remote_code", False),
-    )
-    tokenizer.padding_side = "right"
+    tokenizer = load_tokenizer(spec)
     model = ScamClassifier(spec).to(device)
     loaders = {
         s: make_loader(r, tokenizer, cfg, seed if s == "train" else None) for s, r in parts.items()
     }
 
-    decay = [p for p in model.parameters() if p.ndim > 1]
-    no_decay = [p for p in model.parameters() if p.ndim <= 1]
-    optimizer = torch.optim.AdamW(
-        [
-            {"params": decay, "weight_decay": cfg["weight_decay"]},
-            {"params": no_decay, "weight_decay": 0.0},
-        ],
-        lr=cfg["learning_rate"],
-    )
-    accumulation = cfg["grad_accumulation"]
-    steps = math.ceil(len(loaders["train"]) / accumulation) * cfg["epochs"]
-    scheduler = get_linear_schedule_with_warmup(optimizer, int(steps * cfg["warmup_ratio"]), steps)
-    scaler = torch.amp.GradScaler(device.type, enabled=amp is torch.float16)
     loss_fn = nn.BCEWithLogitsLoss()
     val_labels = np.array([r["is_scam"] for r in parts["val"]])
 
-    run_dir.mkdir(parents=True, exist_ok=True)
-    weights = run_dir / "model.pt"
-    best, history, started = -1.0, [], time.time()
-    for epoch in range(1, cfg["epochs"] + 1):
-        model.train()
-        total, count = 0.0, len(loaders["train"])
-        for i, (ids, mask, labels) in enumerate(loaders["train"], 1):
-            with torch.autocast(device.type, dtype=amp, enabled=amp is not None):
-                logits = model(ids.to(device), mask.to(device))
-            loss = loss_fn(logits.float(), labels.to(device))
-            if not torch.isfinite(loss):
-                raise SystemExit("Loss không hữu hạn (NaN/inf). Hãy giảm learning rate.")
-            scaler.scale(loss / accumulation).backward()
-            total += loss.item()
-            if i % accumulation == 0 or i == count:
-                scaler.unscale_(optimizer)
-                nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-                scaler.step(optimizer)
-                scale = scaler.get_scale()
-                scaler.update()
-                optimizer.zero_grad(set_to_none=True)
-                if scaler.get_scale() >= scale:  # scale giảm nghĩa là bước vừa rồi bị bỏ qua
-                    scheduler.step()
-            if i % 100 == 0:
-                print(f"  epoch {epoch} bước {i}/{count} loss {total / i:.4f}", flush=True)
-        scores = predict(model, loaders["val"], device, amp)
-        pr_auc = binary_metrics(val_labels, scores, best_threshold(val_labels, scores))["pr_auc"]
-        history.append({"epoch": epoch, "train_loss": total / count, "val_pr_auc": pr_auc})
-        print(f"epoch {epoch}: loss {total / count:.4f}, val PR-AUC {pr_auc:.4f}", flush=True)
-        if pr_auc > best:
-            best = pr_auc
-            # Lưu fp16 để tiết kiệm Drive; đánh giá cuối dùng đúng bản đã lưu này.
-            state = {
-                k: v.half() if v.is_floating_point() else v for k, v in model.state_dict().items()
-            }
-            torch.save(state, weights)
-        if best >= 1.0:  # không thể tốt hơn nên các epoch sau không bao giờ được chọn
-            break
+    def loss(batch):
+        ids, mask, labels = batch
+        with torch.autocast(device.type, dtype=amp, enabled=amp is not None):
+            logits = model(ids.to(device), mask.to(device))
+        return loss_fn(logits.float(), labels.to(device))
 
-    model.load_state_dict(torch.load(weights, map_location=device, weights_only=True))
+    def validate():
+        scores = predict(model, loaders["val"], device, amp)
+        return binary_metrics(val_labels, scores, best_threshold(val_labels, scores))["pr_auc"]
+
+    weights = run_dir / "model.pt"
+    groups = parameter_groups(model, cfg["learning_rate"], cfg["weight_decay"])
+    history, minutes = fit(
+        model, groups, loaders["train"], loss, validate, cfg, weights, device, amp, "PR-AUC"
+    )
     scores = {s: predict(model, loaders[s], device, amp) for s in ("val", "test")}
     if not keep_weights:
         weights.unlink()
     extra = {
         "history": history,
-        "minutes": round((time.time() - started) / 60, 1),
+        "minutes": minutes,
         "parameters": sum(p.numel() for p in model.parameters()),
-        "device": torch.cuda.get_device_name(0) if device.type == "cuda" else "cpu",
+        "device": device_name(device),
     }
     return save_run(
         run_dir, config, (parts["val"], scores["val"]), (parts["test"], scores["test"]), extra
