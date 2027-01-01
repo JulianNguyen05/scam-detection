@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import {
+  analyzeAudio,
   analyzeText,
   getHealth,
   type AnalysisResult,
@@ -75,13 +76,18 @@ export function App() {
   const [text, setText] = useState('')
   const [channel, setChannel] = useState<Channel>('message')
   const [lang, setLang] = useState<Language>('vi')
+  const [file, setFile] = useState<File | null>(null)
+  const [audioReady, setAudioReady] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState<AnalysisResult | null>(null)
 
   useEffect(() => {
     getHealth()
-      .then((h) => setServer(h.model_ready ? 'ready' : 'no-model'))
+      .then((h) => {
+        setServer(h.model_ready ? 'ready' : 'no-model')
+        setAudioReady(h.audio_ready)
+      })
       .catch(() => setServer('offline'))
   }, [])
 
@@ -93,18 +99,27 @@ export function App() {
     setError('')
   }
 
-  async function submit(event: FormEvent) {
-    event.preventDefault()
+  async function check(analyze: () => Promise<AnalysisResult>) {
     setBusy(true)
     setError('')
     setResult(null)
     try {
-      setResult(await analyzeText({ text, lang, channel }))
+      setResult(await analyze())
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Không phân tích được')
     } finally {
       setBusy(false)
     }
+  }
+
+  function submitText(event: FormEvent) {
+    event.preventDefault()
+    void check(() => analyzeText({ text, lang, channel }))
+  }
+
+  function submitAudio(event: FormEvent) {
+    event.preventDefault()
+    if (file) void check(() => analyzeAudio(file, lang))
   }
 
   const notice = SERVER_MESSAGE[server]
@@ -134,7 +149,7 @@ export function App() {
         ))}
       </div>
 
-      <form onSubmit={submit}>
+      <form onSubmit={submitText}>
         <div className="options">
           <label>
             Loại nội dung
@@ -167,6 +182,23 @@ export function App() {
           {busy ? 'Đang phân tích…' : 'Kiểm tra'}
         </button>
       </form>
+
+      {audioReady && (
+        <form className="audio" onSubmit={submitAudio}>
+          <label>
+            Hoặc chọn tệp ghi âm cuộc gọi (tối đa 24 MB, 10 phút)
+            <input
+              type="file"
+              accept="audio/*,.m4a,.mp3,.wav,.ogg,.amr,.3gp"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            />
+          </label>
+          <button disabled={busy || server !== 'ready' || !file}>
+            {busy ? 'Đang xử lý…' : 'Nghe và kiểm tra'}
+          </button>
+          <small>Tệp được xử lý trên máy chủ này rồi bỏ đi, không lưu lại.</small>
+        </form>
+      )}
 
       {error && (
         <p className="notice" role="alert">
@@ -216,7 +248,8 @@ function Result({ result }: { result: AnalysisResult }) {
           <li key={turn.index} className={`risk-${turn.risk}`}>
             {turn.text}
             <small>
-              <span aria-hidden="true">{RISK[turn.risk].icon}</span> {RISK[turn.risk].title}
+              <span aria-hidden="true">{RISK[turn.risk].icon}</span>{' '}
+              {turn.forecast ? 'Có thể sắp bị đòi tiền hoặc thông tin' : RISK[turn.risk].title}
             </small>
           </li>
         ))}

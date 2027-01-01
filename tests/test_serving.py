@@ -55,7 +55,7 @@ def test_matches_training_time_prediction_and_batches(run_dir):
     texts = ["alo", "congan chuyentien", "chuyentien"] * 7
     enc = analyzer.tokenizer(texts, padding=True, return_tensors="pt")
     with torch.inference_mode():
-        tactics, risks = analyzer.model(enc["input_ids"], enc["attention_mask"], [len(texts)])
+        tactics, risks, _ = analyzer.model(enc["input_ids"], enc["attention_mask"], [len(texts)])
     result = analyzer.analyze([Turn(text=t) for t in texts])
     assert [t.text for t in result.turns] == texts
     for turn, a, b in zip(result.turns, tactics.sigmoid(), risks.softmax(-1), strict=True):

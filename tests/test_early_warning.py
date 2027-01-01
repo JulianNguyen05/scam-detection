@@ -6,6 +6,7 @@ from scam.models.early_warning import (
     TACTICS,
     alert_metrics,
     alert_threshold,
+    budget_threshold,
     risk_metrics,
     score_run,
     tactic_metrics,
@@ -49,6 +50,26 @@ def test_early_warning_by_hand():
     assert m["before_request"] == 1 / 4
     assert m["by_request"] == 2 / 4
     assert m["median_first_alert"] == 2  # lượt 2, 2, 2, 1
+
+
+def test_forecast_warns_before_the_request():
+    coming = turn(0, 0) | {"p_forecast": 0.9}
+    m = alert_metrics([conversation(1, turn(0, 0), coming, turn(0, 0), turn(3, 3, MONEY))], 0.5)
+    assert m["before_request"] == 1.0
+    assert m["median_lead"] == 2
+
+
+def test_budget_threshold_limits_false_alarms():
+    def normal(p):
+        return conversation(0, turn(0, 0) | {"p_forecast": p})
+
+    rows = [normal(i / 100) for i in range(20)]  # được phép nhầm 2 trên 20
+    threshold = budget_threshold(rows)
+    scored = [*rows, conversation(1, turn(3, 3))]
+    assert alert_metrics(scored, threshold)["false_alarm_rate"] == 2 / 20
+    assert budget_threshold([normal(0.3)] * 5) > 0.3  # bằng điểm nhau thì không được nhầm cả loạt
+    with pytest.raises(ValueError):
+        budget_threshold([conversation(1, turn(3, 3))])
 
 
 def test_unlabeled_turns_are_not_scored():

@@ -36,7 +36,9 @@ class ConversationAnalyzer:
         metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
         spec, cfg = config["spec"], config["train"]
         self.version = f"{config['model']}-{config['context']}-{config['data']}-s{config['seed']}"
-        self.threshold = metrics["threshold"]
+        # Mô hình có phần đoán trước dùng ngưỡng giữ báo nhầm trong mức cho phép
+        forecasting = "doan" in config["context"]
+        self.threshold = metrics["early_threshold" if forecasting else "threshold"]
         self.max_tokens = cfg["max_turn_tokens"]
         self.tokenizer = load_tokenizer(spec)
         self.model = ConversationModel(
@@ -66,18 +68,27 @@ class ConversationAnalyzer:
                 vectors.append(
                     mean_pool(self.model.encoder, batch["input_ids"], batch["attention_mask"])
                 )
-            tactic_logits, risk_logits = self.model.classify(torch.cat(vectors), [len(owner)])
+            tactic_logits, risk_logits, forecast_logits = self.model.classify(
+                torch.cat(vectors), [len(owner)]
+            )
         tactics, risks = tactic_logits.sigmoid(), risk_logits.softmax(-1)
+        if forecast_logits is None:
+            coming = torch.zeros(len(owner), dtype=torch.bool)
+        else:
+            coming = forecast_logits.sigmoid() >= self.threshold
 
         results = []
         for i, turn in enumerate(turns):
             pieces = owner == i
             scores = tactics[pieces].amax(0).tolist()
+            risk = max(risk_level(p, self.threshold) for p in risks[pieces])
+            forecast = risk < ALERT_LEVEL and bool(coming[pieces].any())
             results.append(
                 TurnResult(
                     index=i,
                     text=turn.text,
-                    risk=max(risk_level(p, self.threshold) for p in risks[pieces]),
+                    risk=ALERT_LEVEL if forecast else risk,
+                    forecast=forecast,
                     tactics=[
                         TacticScore(id=t, score=s)
                         for t, s in zip(TACTICS, scores, strict=True)

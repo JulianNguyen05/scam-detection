@@ -18,6 +18,9 @@ button { border: 0; background: #0b5cad; color: #fff; font-weight: 600; cursor: 
 button.secondary { padding: 0.4rem 0.8rem; border: 1px solid #0b5cad; background: #fff; color: #0b5cad; }
 button:disabled { background: #d5dbe1; color: #4d5864; cursor: not-allowed; }
 :focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
+.audio { margin-top: 1.5rem; }
+.audio input { font: inherit; }
+.audio small { color: #4d5864; }
 .notice { padding: 0.8rem 1rem; border-radius: 6px; background: #fff0c9; color: #573f00; }
 .result { margin-top: 1.5rem; padding: 1rem; border: 3px solid; border-radius: 6px; background: #fff; }
 .result h2 { margin: 0; }

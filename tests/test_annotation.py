@@ -7,7 +7,7 @@ import pytest
 
 from scam.data.agreement import disagreements, kappa, measure, pair_turns
 from scam.data.annotation import TACTIC_GUIDE, blind_set, parse_source, render, review_set
-from scam.data.build import apply_review, mark_ai_review, review_digest
+from scam.data.build import apply_review, mark_ai_review, public_rows, review_digest
 from scam.data.build import main as build_main
 from scam.schema import Tactic
 
@@ -230,3 +230,21 @@ def test_unfinished_or_stale_review_is_rejected():
         apply_review(rows, "t", reviewed(rows, unsure=True))
     with pytest.raises(ValueError, match="không khớp"):
         apply_review(rows, "t", reviewed(rows) | {"hash": "cu"})
+
+
+def test_public_rows_keep_only_whole_call_labels():
+    def call(i, scam, split, origin="synthetic"):
+        turns = [{"text": "alo"}, {"text": " "}, {"text": "chào"}]
+        keys = {"id": f"{split}{scam}{i}", "lang": "vi", "origin": origin}
+        return keys | {"is_scam": scam, "split": split, "turns": turns}
+
+    rows = [call(i, y, s) for i in range(200) for y in (0, 1) for s in ("train", "test")]
+    picked = public_rows([*rows, call(0, 1, "train", "real")])
+    assert picked == public_rows([*rows, call(0, 1, "train", "real")])  # cùng seed, cùng kết quả
+    assert [r["split"] for r in picked if r["origin"] == "real"] == ["test"]
+    for r in picked:
+        assert [t["text"] for t in r["turns"]] == ["alo", "chào"]
+        known = r["split"] == "train" and not r["is_scam"]
+        assert {t["risk"] for t in r["turns"]} == {0 if known else None}
+        assert {t["tactics"] for t in r["turns"]} == {None}
+    assert sum(r["split"] == "train" for r in picked) == 300

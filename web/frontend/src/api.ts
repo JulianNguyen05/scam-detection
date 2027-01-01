@@ -6,6 +6,7 @@ export interface TurnResult {
   index: number
   text: string
   risk: Risk
+  forecast: boolean
   tactics: { id: string; score: number }[]
 }
 
@@ -19,6 +20,7 @@ export interface AnalysisResult {
 export interface Health {
   status: string
   model_ready: boolean
+  audio_ready: boolean
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -39,3 +41,10 @@ export const analyzeText = (body: { text: string; lang: Language; channel: Chann
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
+
+export const analyzeAudio = (file: File, lang: Language) => {
+  const body = new FormData()
+  body.append('file', file)
+  body.append('lang', lang)
+  return request<AnalysisResult>('/api/analyze/audio', { method: 'POST', body })
+}

@@ -5,9 +5,9 @@ WORKDIR /app
 ENV UV_LINK_MODE=copy PATH="/app/.venv/bin:$PATH"
 
 COPY pyproject.toml uv.lock README.md ./
-RUN uv sync --locked --no-dev --extra web --extra ml --no-install-project
+RUN uv sync --locked --no-dev --extra web --extra ml --extra asr --no-install-project
 COPY src ./src
-RUN uv sync --locked --no-dev --extra web --extra ml --no-editable
+RUN uv sync --locked --no-dev --extra web --extra ml --extra asr --no-editable
 COPY web/backend/app ./app
 
 # /hf giữ tokenizer tải về; quyền ghi được chép sang volume khi tạo lần đầu

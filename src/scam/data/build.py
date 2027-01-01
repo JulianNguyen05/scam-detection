@@ -9,9 +9,48 @@ Thiếu bản duyệt thì chỉ tạo được bản nháp bằng --draft, tên
 import argparse
 import hashlib
 import json
+import random
 from pathlib import Path
 
 from scam.data.annotation import parse_source, review_set
+from scam.data.dataset import load_rows
+
+# Số hội thoại công khai lấy cho mỗi ngôn ngữ và mỗi loại (lừa đảo, bình thường)
+PUBLIC_COUNTS = {"train": 150, "val": 20, "test": 50}
+MAX_TURNS = 60
+
+
+def public_rows(rows: list[dict], seed: int = 42) -> list[dict]:
+    """Chọn hội thoại công khai để mô hình không chỉ quen văn phong của bộ tự soạn.
+
+    Dữ liệu này chỉ có nhãn cả cuộc. Cuộc bình thường được coi là nguy cơ 0 ở mọi lượt khi
+    huấn luyện; mọi nhãn khác để trống và không tham gia loss. Cuộc gọi thật chỉ để kiểm tra.
+    """
+    rng = random.Random(seed)
+    groups: dict[tuple, list[dict]] = {}
+    for r in rows:
+        if r["origin"] != "real":
+            groups.setdefault((r["split"], r["lang"], r["is_scam"]), []).append(r)
+    picked = []
+    for split, count in PUBLIC_COUNTS.items():
+        for lang in ("vi", "en"):
+            for label in (0, 1):
+                found = groups.get((split, lang, label), [])
+                picked += [
+                    r | {"origin": "public"} for r in rng.sample(found, min(count, len(found)))
+                ]
+    picked += [r | {"split": "test"} for r in rows if r["origin"] == "real"]
+    out = []
+    for r in picked:
+        risk = 0 if r["split"] == "train" and not r["is_scam"] else None
+        turns = [
+            {"speaker": t.get("speaker", "unknown"), "text": t["text"]}
+            | {"tactics": None, "risk": risk}
+            for t in r["turns"]
+            if t["text"].strip()
+        ]
+        out.append(r | {"label_source": "public", "turns": turns[:MAX_TURNS]})
+    return out
 
 
 def apply_review(rows: list[dict], name: str, review: dict) -> tuple[int, int]:
@@ -59,7 +98,10 @@ def main():
     parser.add_argument(
         "--draft", action="store_true", help="chấp nhận val/test chưa có người duyệt"
     )
-    parser.add_argument("--out", type=Path, default=Path("data/processed/vi-v2.jsonl"))
+    parser.add_argument(
+        "--public", type=Path, help="trộn thêm hội thoại từ tệp của scam.data.public"
+    )
+    parser.add_argument("--out", type=Path, default=Path("data/processed/vi-v3.jsonl"))
     args = parser.parse_args()
 
     reviews = {}
@@ -84,6 +126,10 @@ def main():
         parser.error(
             f"{pending} hội thoại val/test chưa có người duyệt; dùng --review hoặc --draft"
         )
+    if args.public:
+        extra = public_rows(load_rows(args.public))
+        print(f"thêm {len(extra)} hội thoại công khai, chỉ có nhãn cả cuộc")
+        rows += extra
     out = args.out.with_stem(args.out.stem + "-nhap") if pending else args.out
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8", newline="\n") as f:
