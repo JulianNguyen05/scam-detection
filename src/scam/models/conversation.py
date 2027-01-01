@@ -1,9 +1,13 @@
 """Nhận diện thủ đoạn và mức nguy cơ tại từng lượt nói, theo diễn biến hội thoại.
 
-python -m scam.models.conversation --model mmbert --data data/processed/vi-v2-nhap.jsonl
+python -m scam.models.conversation --model mmbert --data data/processed/vi-v3-nhap.jsonl
 
 Encoder đọc từng lượt, GRU một chiều nhớ các lượt trước. --context none bỏ GRU để đo xem
 ngữ cảnh hội thoại giúp được bao nhiêu.
+
+Hai ngữ cảnh học thêm phần đoán trước, chỉ dựa vào các lượt đã qua:
+gru-doan3   trong 3 lượt tới kẻ lừa đảo có đòi tiền, đòi thông tin hay bảo cài ứng dụng không
+gru-doancuoc  cả cuộc này có phải lừa đảo không (mốc so sánh đơn giản hơn)
 """
 
 import argparse
@@ -33,7 +37,8 @@ from scam.models.training import (
 from scam.schema import Risk, Tactic
 
 TACTICS = [t.value for t in Tactic]
-CONTEXTS = ("gru", "none")
+CONTEXTS = ("gru", "none", "gru-doan3", "gru-doancuoc")
+HORIZON = 3  # số lượt nhìn trước của gru-doan3
 UNLABELED = -100
 
 
@@ -44,15 +49,19 @@ class ConversationModel(nn.Module):
         size = self.encoder.config.hidden_size
         self.dropout = nn.Dropout(dropout)
         # Một chiều: BiGRU sẽ nhìn thấy lượt tương lai và làm sai kết quả cảnh báo sớm.
-        self.gru = nn.GRU(size, gru_size, batch_first=True) if context == "gru" else None
+        self.gru = nn.GRU(size, gru_size, batch_first=True) if context != "none" else None
         features = size + (gru_size if self.gru else 0)
         self.tactic_head = nn.Linear(features, len(TACTICS))
         self.risk_head = nn.Linear(features, len(Risk))
+        self.forecast_head = nn.Linear(features, 1) if "doan" in context else None
 
     def forward(
         self, input_ids: torch.Tensor, attention_mask: torch.Tensor, lengths: list[int]
     ) -> tuple[torch.Tensor, torch.Tensor]:
-        """Các lượt của mọi hội thoại xếp nối tiếp; lengths là số lượt của từng hội thoại."""
+        """Trả về logit thủ đoạn, mức nguy cơ và đoán trước (None nếu không có phần này).
+
+        Các lượt của mọi hội thoại xếp nối tiếp; lengths là số lượt của từng hội thoại.
+        """
         return self.classify(mean_pool(self.encoder, input_ids, attention_mask), lengths)
 
     def classify(
@@ -65,10 +74,25 @@ class ConversationModel(nn.Module):
             states, _ = self.gru(pad_sequence(turns.split(lengths), batch_first=True))
             states = torch.cat([s[:n] for s, n in zip(states, lengths, strict=True)])
             turns = torch.cat([turns, self.dropout(states)], dim=-1)
-        return self.tactic_head(turns), self.risk_head(turns)
+        forecast = self.forecast_head(turns).squeeze(-1) if self.forecast_head else None
+        return self.tactic_head(turns), self.risk_head(turns), forecast
 
 
-def make_loader(rows, tokenizer, cfg, seed: int | None = None) -> DataLoader:
+def forecast_targets(conversation: dict, context: str) -> list[float]:
+    """Nhãn đoán trước tại từng lượt, suy ra từ nhãn thủ đoạn đã có.
+
+    Cuộc bình thường cũng có lúc nhắc đóng tiền, nên chỉ tính yêu cầu trong cuộc lừa đảo.
+    """
+    turns, scam = conversation["turns"], bool(conversation["is_scam"])
+    if context == "gru-doancuoc":
+        return [float(scam)] * len(turns)
+    if scam and any(t["tactics"] is None for t in turns):
+        return [float(UNLABELED)] * len(turns)  # không biết lượt nào đòi tiền
+    asks = [scam and bool(early_warning.HARMFUL & set(t["tactics"] or ())) for t in turns]
+    return [float(any(asks[i + 1 : i + 1 + HORIZON])) for i in range(len(turns))]
+
+
+def make_loader(rows, tokenizer, cfg, seed: int | None = None, context: str = "gru") -> DataLoader:
     """seed khác None: xáo trộn để huấn luyện. Vai người nói bị bỏ vì ASR không cung cấp."""
 
     def collate(batch):
@@ -89,7 +113,8 @@ def make_loader(rows, tokenizer, cfg, seed: int | None = None) -> DataLoader:
         )
         risk = torch.tensor([UNLABELED if t["risk"] is None else t["risk"] for t in turns])
         lengths = [len(r["turns"]) for r in batch]
-        return enc["input_ids"], enc["attention_mask"], lengths, tactics, risk
+        forecast = torch.tensor([y for r in batch for y in forecast_targets(r, context)])
+        return enc["input_ids"], enc["attention_mask"], lengths, tactics, risk, forecast
 
     shuffle = seed is not None
     return DataLoader(
@@ -124,20 +149,22 @@ def joint_loss(tactic_logits, risk_logits, tactics, risk, pos_weight) -> torch.T
 @torch.inference_mode()
 def predict(model, rows, loader, device, amp) -> list[dict]:
     model.eval()
-    tactics, risks = [], []
+    tactics, risks, forecasts = [], [], []
     for ids, mask, lengths, *_ in loader:
         with torch.autocast(device.type, dtype=amp, enabled=amp is not None):
-            a, b = model(ids.to(device), mask.to(device), lengths)
+            a, b, f = model(ids.to(device), mask.to(device), lengths)
         tactics += torch.sigmoid(a.float()).cpu().tolist()
         risks += torch.softmax(b.float(), dim=-1).cpu().tolist()
-    predicted = iter(zip(tactics, risks, strict=True))
+        forecasts += [None] * len(a) if f is None else torch.sigmoid(f.float()).cpu().tolist()
+    predicted = iter(zip(tactics, risks, forecasts, strict=True))
     keys = ("id", "split", "lang", "source", "origin", "scenario", "is_scam")
     return [
         {k: r[k] for k in keys}
         | {
             "turns": [
                 {"tactics": t["tactics"], "risk": t["risk"], "p_tactics": p, "p_risk": q}
-                for t, (p, q) in zip(r["turns"], predicted, strict=False)
+                | ({} if f is None else {"p_forecast": f})
+                for t, (p, q, f) in zip(r["turns"], predicted, strict=False)
             ]
         }
         for r in rows
@@ -194,22 +221,34 @@ def train(
     tokenizer = load_tokenizer(spec)
     model = ConversationModel(spec, context, cfg["gru_size"], cfg["dropout"]).to(device)
     loaders = {
-        s: make_loader(r, tokenizer, cfg, seed if s == "train" else None) for s, r in parts.items()
+        s: make_loader(r, tokenizer, cfg, seed if s == "train" else None, context)
+        for s, r in parts.items()
     }
     pos_weight = tactic_weights(parts["train"]).to(device)
+    ahead = torch.tensor([y for r in parts["train"] for y in forecast_targets(r, context)])
+    ahead = ahead[ahead != UNLABELED]
+    ahead_weight = ((1 - ahead).sum() / ahead.sum().clamp(min=1)).clamp(max=10).to(device)
 
     def loss(batch):
-        ids, mask, lengths, tactics, risk = batch
+        ids, mask, lengths, tactics, risk, forecast = batch
         with torch.autocast(device.type, dtype=amp, enabled=amp is not None):
-            a, b = model(ids.to(device), mask.to(device), lengths)
-        return joint_loss(a.float(), b.float(), tactics.to(device), risk.to(device), pos_weight)
+            a, b, f = model(ids.to(device), mask.to(device), lengths)
+        total = joint_loss(a.float(), b.float(), tactics.to(device), risk.to(device), pos_weight)
+        known = forecast != UNLABELED
+        if f is not None and known.any():
+            total = total + nn.functional.binary_cross_entropy_with_logits(
+                f.float()[known], forecast[known].to(device), pos_weight=ahead_weight
+            )
+        return total
 
     def validate():
         predictions = predict(model, parts["val"], loaders["val"], device, amp)
         tactic = early_warning.tactic_metrics(predictions)["macro_f1"] or 0.0
         return (tactic + early_warning.risk_metrics(predictions)["macro_f1"]) / 2
 
-    heads = nn.ModuleList(m for m in (model.gru, model.tactic_head, model.risk_head) if m)
+    heads = nn.ModuleList(
+        m for m in (model.gru, model.tactic_head, model.risk_head, model.forecast_head) if m
+    )
     groups = parameter_groups(model.encoder, cfg["learning_rate"], cfg["weight_decay"])
     groups += parameter_groups(heads, cfg["head_learning_rate"], cfg["weight_decay"])
     weights = run_dir / "model.pt"

@@ -54,6 +54,7 @@ class TurnResult(BaseModel):
     text: str
     risk: Risk
     tactics: list[TacticScore] = []
+    forecast: bool = False  # chưa có yêu cầu nguy hiểm nhưng mô hình đoán là sắp có
 
 
 class AnalysisResult(BaseModel):

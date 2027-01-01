@@ -14,7 +14,7 @@ description: >-
 2. **GRU một chiều** chạy trên chuỗi vector. Không dùng BiGRU: nó nhìn thấy lượt nói tương lai nên kết quả "cảnh báo sớm" sẽ sai.
 3. **Hai đầu ra tại mỗi lượt**: thủ đoạn (đa nhãn, `BCEWithLogitsLoss`) và mức nguy cơ 0–3 (cross-entropy; nếu dư thời gian thì thử loss thứ bậc).
 
-Mã: `scam.models.conversation`, cấu hình `configs/conversation.toml`. Encoder và GRU được fine-tune chung, encoder dùng learning rate nhỏ hơn. `--context none` bỏ GRU để làm thí nghiệm đối chứng (E1/E2), `gru` là E3/E4. Chỉ số nằm trong `scam.models.early_warning`.
+Mã: `scam.models.conversation`, cấu hình `configs/conversation.toml`. Encoder và GRU được fine-tune chung, encoder dùng learning rate nhỏ hơn. `--context none` bỏ GRU để làm thí nghiệm đối chứng (E1/E2), `gru` là E3/E4. `gru-doan3` và `gru-doancuoc` thêm đầu ra dự báo (E6). Với hai bản này, điểm cảnh báo là giá trị lớn hơn giữa P(nguy cơ ≥ 2) và xác suất dự báo. So độ sớm giữa các bản bằng các cột có dấu *, vì chúng dùng cùng mức báo nhầm cho phép. Chỉ số nằm trong `scam.models.early_warning`.
 
 Mặt nạ padding phải áp dụng cho cả loss lẫn metric. Viết test nhân quả: thay đổi lượt sau không được làm đổi dự đoán của lượt trước.
 
@@ -49,6 +49,7 @@ Các thí nghiệm tối thiểu:
 | E1 / E2 | mmBERT / XLM-R, từng lượt | Encoder nào tốt hơn? |
 | E3 / E4 | E1 / E2 + GRU | Ngữ cảnh hội thoại giúp bao nhiêu? |
 | E5 | Mô hình tốt nhất, văn bản từ ASR | Mất bao nhiêu khi dùng giọng nói? |
+| E6 | E4 + dự báo 3 lượt tới hoặc cả cuộc | Cảnh báo trước yêu cầu được thêm bao nhiêu ở cùng mức báo nhầm? |
 
 ## Chỉ số
 

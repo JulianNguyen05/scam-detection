@@ -208,7 +208,7 @@ C gia_danh cai_ung_dung | [Nhà mạng] Mời quý khách trải nghiệm 5G mi�
 ## nha_mang no_cuoc test
 
 # scam call
-C gia_danh | Đây là thông báo từ công ty viễn thông. Thuê bao của quý khách đang nợ cước 8 triệu 600.
+C gia_danh yeu_cau_tien | Đây là thông báo từ công ty viễn thông. Thuê bao của quý khách đang nợ cước 8 triệu 600.
 R | Vô lý, tôi trả trước mà.
 C | Số này đăng ký ở Hà Nội bằng căn cước của anh, có thể anh bị lấy cắp thông tin.
 R | Vậy phải làm gì?

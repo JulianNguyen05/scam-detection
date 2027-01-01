@@ -20,6 +20,7 @@ from scam.schema import Risk, Tactic
 TACTICS = [t.value for t in Tactic]
 HARMFUL = {Tactic.INFO_REQUEST, Tactic.MONEY_REQUEST, Tactic.APP_INSTALL}
 TACTIC_THRESHOLD = 0.5
+FALSE_ALARM_BUDGET = 0.1  # mức báo nhầm cho phép trên val khi so độ sớm giữa các mô hình
 
 
 def _f1(gold: np.ndarray, pred: np.ndarray) -> float | None:
@@ -61,8 +62,13 @@ def risk_metrics(conversations: list[dict]) -> dict:
 
 
 def alert_scores(conversation: dict) -> list[float]:
-    """Xác suất đạt mức cảnh báo tại từng lượt, chỉ dựa trên các lượt đã qua."""
-    return [sum(t["p_risk"][ALERT_LEVEL:]) for t in conversation["turns"]]
+    """Điểm cảnh báo tại từng lượt, chỉ dựa trên các lượt đã qua.
+
+    Mô hình có phần đoán trước thì báo khi đang nguy hiểm hoặc sắp nguy hiểm.
+    """
+    return [
+        max(sum(t["p_risk"][ALERT_LEVEL:]), t.get("p_forecast", 0.0)) for t in conversation["turns"]
+    ]
 
 
 def alert_metrics(conversations: list[dict], threshold: float) -> dict:
@@ -71,7 +77,7 @@ def alert_metrics(conversations: list[dict], threshold: float) -> dict:
     scores = [alert_scores(c) for c in conversations]
     out = binary_metrics(labels, np.array([max(s) for s in scores]), threshold)
 
-    first, before, in_time, requests = [], 0, 0, 0
+    first, lead, in_time, requests = [], [], 0, 0
     for c, s in zip(conversations, scores, strict=True):
         if not c["is_scam"]:
             continue
@@ -84,13 +90,15 @@ def alert_metrics(conversations: list[dict], threshold: float) -> dict:
         if harm is None:
             continue
         requests += 1
-        before += alert is not None and alert < harm
+        if alert is not None and alert < harm:
+            lead.append(harm - alert)
         in_time += alert is not None and alert <= harm
     return out | {
         # Đọc kèm recall: chỉ tính trên các hội thoại có cảnh báo
         "median_first_alert": statistics.median(first) if first else None,
         "scams_with_request": requests,
-        "before_request": before / requests if requests else None,
+        "before_request": len(lead) / requests if requests else None,
+        "median_lead": statistics.median(lead) if lead else None,  # sớm hơn yêu cầu mấy lượt
         "by_request": in_time / requests if requests else None,
     }
 
@@ -113,12 +121,28 @@ def alert_threshold(conversations: list[dict]) -> float:
     return best_threshold(labels, np.array([max(alert_scores(c)) for c in conversations]))
 
 
+def budget_threshold(conversations: list[dict]) -> float:
+    """Ngưỡng thấp nhất trên val mà báo nhầm không quá FALSE_ALARM_BUDGET.
+
+    Dùng để so độ sớm công bằng: mô hình nào cũng báo sớm được nếu cho phép báo nhầm nhiều.
+    """
+    normal = sorted((max(alert_scores(c)) for c in conversations if not c["is_scam"]), reverse=True)
+    if not normal:
+        raise ValueError("tập val cần có hội thoại bình thường")
+    allowed = int(len(normal) * FALSE_ALARM_BUDGET)
+    return float(np.nextafter(normal[allowed], np.inf))
+
+
 def evaluate(conversations: list[dict], threshold: float) -> dict:
-    synthetic = [c for c in conversations if c["origin"] != "real"]
+    # Bộ công khai và cuộc gọi thật chỉ có nhãn cả cuộc nên tách riêng, không trộn vào "all"
+    synthetic = [c for c in conversations if c["origin"] not in ("real", "public")]
+    public = [c for c in conversations if c["origin"] == "public"]
     slices = {
         "all": synthetic,
         "vi": [c for c in synthetic if c["lang"] == "vi"],
         "en": [c for c in synthetic if c["lang"] == "en"],
+        "public_vi": [c for c in public if c["lang"] == "vi"],
+        "public_en": [c for c in public if c["lang"] == "en"],
         "real": [c for c in conversations if c["origin"] == "real"],
     }
     return {
@@ -133,9 +157,11 @@ def evaluate(conversations: list[dict], threshold: float) -> dict:
 
 
 def score_run(val: list[dict], test: list[dict]) -> dict:
-    threshold = alert_threshold(val)
+    threshold, early = alert_threshold(val), budget_threshold(val)
     return {
         "threshold": threshold,
+        "early_threshold": early,
+        "test_early": {k: v["alert"] for k, v in evaluate(test, early).items()},
         "val": evaluate(val, threshold),
         "test": evaluate(test, threshold),
         "test_tradeoff": tradeoff(test),
@@ -153,8 +179,10 @@ def compare(root: Path) -> str:
         ]
         key = (config["model"], config["context"], config["data"], config["data_hash"])
         key += (json.dumps(config["train"], sort_keys=True),)
-        test = score_run(*([r for r in rows if r["split"] == s] for s in ("val", "test")))["test"]
-        runs[key].append(test)
+        scores = score_run(*([r for r in rows if r["split"] == s] for s in ("val", "test")))
+        for part, early in scores["test_early"].items():
+            scores["test"][part]["early"] = early
+        runs[key].append(scores["test"])
 
     columns = [
         ("F1 thủ đoạn", "tactics", "macro_f1"),
@@ -163,6 +191,10 @@ def compare(root: Path) -> str:
         ("Recall", "alert", "recall"),
         ("Báo động giả", "alert", "false_alarm_rate"),
         ("Cảnh báo trước yêu cầu", "alert", "before_request"),
+        # Ba cột sau dùng ngưỡng giữ báo nhầm trên val không quá FALSE_ALARM_BUDGET
+        ("Báo trước*", "early", "before_request"),
+        ("Báo động giả*", "early", "false_alarm_rate"),
+        ("Sớm mấy lượt*", "early", "median_lead"),
     ]
     lines = [
         "| Mô hình | Ngữ cảnh | Dữ liệu | Tập con | Số seed | "
@@ -171,7 +203,7 @@ def compare(root: Path) -> str:
         "|---" * (len(columns) + 5) + "|",
     ]
     for (model, context, data, *_), tests in runs.items():
-        for part in ("all", "vi", "en", "real"):
+        for part in ("all", "vi", "en", "public_vi", "public_en", "real"):
             found = [t[part] for t in tests if part in t]
             if not found:
                 continue
@@ -185,6 +217,7 @@ def compare(root: Path) -> str:
                 + " | ".join(cells)
                 + " |"
             )
+    lines += ["", f"* ngưỡng chọn trên val để báo động giả không quá {FALSE_ALARM_BUDGET:.0%}"]
     return "\n".join(lines)
 
 

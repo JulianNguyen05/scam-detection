@@ -5,5 +5,15 @@
   "conversations": 60,
   "turns": 297,
   "turns_changed": 10,
-  "digest": "4c80e749740b"
+  "digest": "cf2f93d3abbb",
+  "second_pass": {
+    "date": "2027-01-01",
+    "scope": "Đọc lại cả 64 hội thoại test của hai đợt, không nhìn dự đoán của mô hình; val và train chỉ được kiểm tra tự động theo quy tắc mức nguy cơ",
+    "changed": {
+      "vi-dot-1-071": "lượt đầu báo nợ cước 8 triệu 600 nên thêm yeu_cau_tien, mức nguy cơ các lượt sau tính lại"
+    },
+    "needs_human": {
+      "vi-dot-1-171": "lượt đầu nói phải trả lại cọc nhưng không nêu số tiền: có phải yeu_cau_tien không?"
+    }
+  }
 }
